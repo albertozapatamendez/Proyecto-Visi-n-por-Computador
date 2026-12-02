@@ -143,7 +143,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Gestos fijos: atacar = puño, defender = palma, curarse = pulgar arriba, huir = "te quiero" 🤟, cargar = índice arriba.
 - Gráficos: ver "Objetivo de gráficos" (2–3 poses de espera + 1 pose de acción por capas + cara por capas + 1 fondo fijo, ya decidido).
 - Webcam visible en pantalla en una ventanita.
-- Puntuación (cambia el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 3, ×2 a los 6, ×2.5 a los 9 (+0.5 cada 3); fallar una parte reinicia la racha. El multiplicador se aplica un turno después de alcanzar el escalón (a los 3 aciertos seguidos, el 4.º turno ya da ×1.5).
+- Puntuación (ya actualizada en el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 3, ×2 a los 6, ×2.5 a los 9 (+0.5 cada 3); fallar una parte reinicia la racha. El multiplicador se aplica un turno después de alcanzar el escalón (a los 3 aciertos seguidos, el 4.º turno ya da ×1.5).
 - Primer borrador del juego por terminal en `parte_juego/juego.py` (teclas: elementos v/m/e/r/h, acciones a/d/c/h/g).
 - MediaPipe permitido y decidido.
 - Programar en Windows.
@@ -175,3 +175,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 2 (juego básico): borrador del juego por terminal en `parte_juego/juego.py` (reglas, máquina al azar, vidas, puntos, racha). Puntuación cambiada: fallar no resta puntos. Sin probar aún.
 - Sesión 2 (cambios): puntuación simplificada (+10 solo si aciertas las dos) y racha con multiplicador en `juego.py`.
 - Sesión 2 (racha): multiplicador cada 3 aciertos perfectos seguidos (+0.5 por escalón) con efecto retrasado 1 turno. El juego por terminal sigue sin probarse en una partida completa.
+- Sesión 3: `reglas_juego.pdf` regenerado con la puntuación y la racha nuevas.
