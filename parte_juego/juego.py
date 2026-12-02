@@ -22,6 +22,7 @@ TECLAS_ELEMENTO = {"v": "Volcán", "m": "Marea", "e": "Vendaval", "r": "Rayo", "
 TECLAS_ACCION = {"a": "Atacar", "d": "Defender", "c": "Curarse", "h": "Huir", "g": "Cargar"}
 
 VIDAS_INICIALES = 6
+PUNTOS_ACIERTO = 10  # solo se puntúa si aciertas las dos partes
 
 
 def turno_maquina(anterior):
@@ -46,10 +47,15 @@ def resolver(jugador, maquina):
     ok_elem = jugador[0] in ELEMENTOS[maquina[0]]
     ok_acc = jugador[1] in ACCIONES[maquina[1]]
     if ok_elem and ok_acc:
-        return 25, 0, True
+        return PUNTOS_ACIERTO, 0, True
     if ok_elem or ok_acc:
-        return 10, 1, False
+        return 0, 1, False
     return 0, 2, False
+
+
+def multiplicador(racha):
+    """x1 por defecto; +0.5 cada 5 aciertos seguidos (5->1.5, 10->2, 15->2.5...)."""
+    return 1 + 0.5 * (racha // 5)
 
 
 def main():
@@ -63,10 +69,12 @@ def main():
         print(f"La máquina juega: {maquina[0]} + {maquina[1]}")
         jugador = (pedir("Tu elemento", TECLAS_ELEMENTO), pedir("Tu acción", TECLAS_ACCION))
         pts, perdidas, perfecto = resolver(jugador, maquina)
-        puntos = max(0, puntos + pts)
-        vidas -= perdidas
         racha = racha + 1 if perfecto else 0
-        print(f"Tú: {jugador[0]} + {jugador[1]} -> {pts:+d} puntos, -{perdidas} vidas")
+        mult = multiplicador(racha)
+        ganados = pts * mult
+        puntos += ganados
+        vidas -= perdidas
+        print(f"Tú: {jugador[0]} + {jugador[1]} -> +{ganados:g} puntos (x{mult:g}), -{perdidas} vidas")
     print(f"\nFin de la partida. Puntuación final: {puntos}")
 
 

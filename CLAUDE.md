@@ -144,7 +144,7 @@ Propuesta de Claude, pendiente de depurar con Alberto.
 - Gestos fijos: atacar = puño, defender = palma, curarse = pulgar arriba, huir = "te quiero" 🤟, cargar = índice arriba.
 - Gráficos: ver "Objetivo de gráficos" (2–3 poses de espera + 1 pose de acción por capas + cara por capas + 1–2 fondos fijos).
 - Webcam visible en pantalla en una ventanita.
-- Puntuación (cambia el PDF): fallar no resta puntos, solo vidas. Dos bien +25; una bien +10 y −1 vida; ninguna 0 y −2 vidas.
+- Puntuación (cambia el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 5, ×2 a los 10, ×2.5 a los 15 (+0.5 cada 5); fallar una parte reinicia la racha.
 - Primer borrador del juego por terminal en `parte_juego/juego.py` (teclas: elementos v/m/e/r/h, acciones a/d/c/h/g).
 - MediaPipe permitido.
 - Gestos: se entrenan con MediaPipe + clasificador propio con nuestros gestos (opción B). Alberto ya tiene código para ello; se irá subiendo al repo.
@@ -172,3 +172,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 ## Avances
 - Sesión 1 (scope): lectura del repositorio, objetivo general, apartados videojuego y visión, logística, requisitos de la asignatura, investigación técnica, gestos definidos y plan de trabajo por partes. Hecho.
 - Sesión 2 (juego básico): borrador del juego por terminal en `parte_juego/juego.py` (reglas, máquina al azar, vidas, puntos, racha). Puntuación cambiada: fallar no resta puntos. Sin probar aún.
+- Sesión 2 (cambios): puntuación simplificada (+10 solo si aciertas las dos) y racha con multiplicador en `juego.py`.
