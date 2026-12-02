@@ -143,7 +143,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Gestos fijos: atacar = puño, defender = palma, curarse = pulgar arriba, huir = "te quiero" 🤟, cargar = índice arriba.
 - Gráficos: ver "Objetivo de gráficos" (2–3 poses de espera + 1 pose de acción por capas + cara por capas + 1 fondo fijo, ya decidido).
 - Webcam visible en pantalla en una ventanita.
-- Puntuación (cambia el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 5, ×2 a los 10, ×2.5 a los 15 (+0.5 cada 5); fallar una parte reinicia la racha.
+- Puntuación (cambia el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 3, ×2 a los 6, ×2.5 a los 9 (+0.5 cada 3); fallar una parte reinicia la racha.
 - Primer borrador del juego por terminal en `parte_juego/juego.py` (teclas: elementos v/m/e/r/h, acciones a/d/c/h/g).
 - MediaPipe permitido y decidido.
 - Programar en Windows.

@@ -54,8 +54,8 @@ def resolver(jugador, maquina):
 
 
 def multiplicador(racha):
-    """x1 por defecto; +0.5 cada 5 aciertos seguidos (5->1.5, 10->2, 15->2.5...)."""
-    return 1 + 0.5 * (racha // 5)
+    """x1 por defecto; +0.5 cada 3 aciertos seguidos (3->1.5, 6->2, 9->2.5...)."""
+    return 1 + 0.5 * (racha // 3)
 
 
 def main():
