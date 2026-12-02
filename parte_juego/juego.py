@@ -69,8 +69,8 @@ def main():
         print(f"La máquina juega: {maquina[0]} + {maquina[1]}")
         jugador = (pedir("Tu elemento", TECLAS_ELEMENTO), pedir("Tu acción", TECLAS_ACCION))
         pts, perdidas, perfecto = resolver(jugador, maquina)
+        mult = multiplicador(racha)  # usa la racha de turnos anteriores (efecto retrasado 1 turno)
         racha = racha + 1 if perfecto else 0
-        mult = multiplicador(racha)
         ganados = pts * mult
         puntos += ganados
         vidas -= perdidas
