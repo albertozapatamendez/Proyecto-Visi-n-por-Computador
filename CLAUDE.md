@@ -153,7 +153,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Grupo y fecha de entrega: no relevantes para el scope.
 
 ## Estructura del repositorio
-- `parte_vision/`: código de visión (parte C).
+- `parte_vision/`: código de visión (parte C). Incluye `Reconocimiento_Caartas.zip`.
 - `parte_juego/`: código del juego (parte B).
 - `parte_grafica/`: pixel art y diseño de cartas (parte A).
 
