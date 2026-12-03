@@ -33,29 +33,38 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - La máquina elige elemento y acción al azar (ver reglas).
 - Interfaz: vista en primera persona (POV) de un jugador sentado a una mesa (casino/posada/escenario).
   - Franja inferior de la pantalla: la mesa.
-  - Al otro lado, de frente, el personaje oponente en pixel art (Alberto ya tiene el modelo base).
+  - Al otro lado, de frente, el oponente: **Ramón**, estilo pixel art (ver "Parte gráfica").
   - Fondo fijo (decidido por Alberto; un único fondo).
-- Estados del oponente a crear:
-  - Enseñando cada una de las 5 cartas.
-  - Haciendo cada una de las 5 acciones.
-  - Estados de ánimo variados: pensando, enfadado, alegre, aburrido, etc.
-- Se dedicará una sesión entera a crear los estados del pixel art y el fondo. En esa sesión se decide el formato/tamaño del modelo. El `.md` resultado de esa sesión se subirá al repo.
-- **Oponente por capas:** pose base + capa de mano con carta + capa de mano con gesto (sin repetir combinaciones).
-- **Poses de espera:** 2 o 3 (confirmado). Ver "Objetivo de gráficos".
+- **Poses de espera:** 3 (hechas). **Pose de acción:** por capas (hecha). Ver "Parte gráfica".
+- **Emociones:** de momento solo 1 (sonriente). Más adelante quizá otras.
 - **Animaciones:** muy modestas, si no cuestan mucho. Se decide al programar; si cuestan mucho, se prescinde.
 - **Webcam en pantalla:** sí, en una ventanita, para que el jugador vea si se le reconoce.
 
-### Objetivo de gráficos (fijado en sesión 1)
-- **Fondo:** fijo, uno solo (decidido).
-- **Oponente:**
-  - **2–3 poses de espera** (confirmado) (sin capas de manos): esperando (manos no visibles), mano en la mesa, manos detrás de la cabeza…
-  - **1 pose de acción** por capas: cuerpo base + mano 1 con una de las 5 cartas + mano 2 con uno de los 5 gestos.
-  - **Cara:** capa aparte con varias emociones, común a todas las poses.
-- **Piezas a dibujar (aprox.):** 3–4 poses de cuerpo, 5 manos con carta, 5 manos con gesto, 4–6 caras, 1 fondo.
-- **Reglas de dibujo para que encaje:**
-  1. Todas las piezas al mismo tamaño de lienzo y alineadas (cada capa se coloca encima sin ajustar).
-  2. La cabeza en la misma posición en todas las poses (si cambia, caras propias para esa pose o desplazarlas por código).
-- **Animaciones modestas:** respirar (por código), parpadeo (dibujado, 2–3 frames), mover la carta al sacarla (por código).
+### Parte gráfica (sesión 3)
+**Cómo se hacen las imágenes:** generadas con IA por Alberto, en estilo "pixel art" (no es pixel art real: ilustración en alta resolución con aspecto pixelado; no importa, solo cuenta el estilo visual). Se piden a la IA con **fondo magenta (#FF00FF)** y luego se quita por código. Para variantes de una misma imagen se usa la **edición de la IA sobre la imagen anterior** (cambiar solo una zona) para que no se mueva el resto.
+
+**Lienzo común del personaje:** 1070×1470 px, PNG con transparencia. Todas las imágenes de Ramón y todas las capas tienen este tamaño y se dibujan en la posición (0,0) del personaje, sin ajustar nada.
+
+**Poses de espera (sin capas, imagen completa):** `assets/personaje/ramon_sentado_limpio.png` (manos en la mesa), `ramon_sentado2_limpio.png` (mano levantada con dedos entrecerrados), `ramon_sentado3_limpio.png` (mano detrás de la cabeza). La cabeza se mueve un poco entre poses: es normal y no importa (descartada la regla de "cabeza fija" y la de "cara en capa común").
+
+**Pose de acción (por capas):** sale de la pose 2.
+- **Su mano derecha** (la que vemos a la **izquierda**): siempre igual, con los dedos entrecerrados, **sostiene la carta**.
+- **Su mano izquierda** (la que vemos a la **derecha**): hace el **gesto** de la acción.
+- **5 imágenes completas, una por gesto:** `assets/personaje/ramon_gesto_<accion>_limpio.png` (atacar, defender, curarse, huir, cargar). `ramon_gesto_defender` es la maestra; las otras 4 se generaron editándola y se **alinearon por código** con ella, para que la mano de la carta quede en el mismo sitio en las 5.
+- **Capas de carta:** `assets/capas/capa_carta_<elemento>.png` (volcan, marea, vendaval, rayo, hongo). La carta ya colocada en el lienzo 1070×1470: recta, en la mano, con 330 px de alto y **pixelada ×3** para que no se vea más nítida que Ramón.
+- **Capa de dedos:** `assets/capas/capa_dedos.png`. Solo los dedos de la mano de la carta; se dibuja encima para que la carta quede "agarrada" (tapa un poco el emblema, queda natural).
+- **Orden de dibujo en el juego:** `ramon_gesto_<accion>_limpio.png` → `capa_carta_<elemento>.png` → `capa_dedos.png`. Vale para cualquier combinación (5×5 = 25) sin dibujar nada más.
+
+**Cartas del juego:** diseños originales de Alberto (`assets/cartas/<nombre>.jpeg`, 1024×1536) pasados con IA a estilo pixel art y simplificados (`carta_*_pixel.png`, originales con fondo magenta) → sin fondo: `assets/cartas/carta_<elemento>_limpio.png`. Estructura de cada carta: título arriba, ilustración en el centro y emblema redondo abajo con icono blanco; un color dominante por carta.
+
+**Fondo:** salón tipo casino/bar, 1672×941 (16:9): `assets/personaje/fondo_prueba3.png` (incluye la mesa abajo). Prueba de composición: `comp_fondo3_grande.png`. Pendiente de cerrar.
+
+**Herramientas (`parte_grafica/herramientas/`):**
+- `limpiar_magenta.py`: alinea los gestos con la maestra y quita el fondo magenta de gestos y cartas (genera los `_limpio.png`).
+- `capas_carta.py`: genera las capas de carta y la de dedos. Ajustes fijados arriba del script (alto, posición, pixelado).
+- Si se genera una imagen nueva: subirla con fondo magenta y volver a ejecutar los scripts.
+
+**Pendiente gráfico:** cerrar el fondo (¿mesa como capa aparte delante de Ramón?), animaciones modestas (respirar y mover carta por código; parpadeo opcional), más emociones si da tiempo. Las cartas físicas impresas para la visión ya las tiene Alberto.
 
 ## Apartado 2: Visión por computador
 - Reconocer por webcam la carta (elemento) y el gesto (acción) del jugador.
@@ -71,7 +80,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   - Posibles confusiones a vigilar en la evaluación: puño ↔ pulgar arriba (solo cambia el pulgar) e índice arriba ↔ "te quiero" (comparten el índice estirado).
 - **Hardware:** webcam del portátil o el móvil como webcam (p. ej. apps tipo DroidCam/Iriun). Gráfica AMD Radeon (sin CUDA): si se entrena una red, hacerlo en CPU o con modelos ligeros.
 - **Pendientes de visión:**
-  - Diseño de las cartas (colores y símbolos): se decide junto con Claude.
+  - Diseño de las cartas: hecho por Alberto (ver "Parte gráfica").
   - Estabilidad: que solo cuente una detección si se mantiene ~1 s (decidir al programar).
   - Base de datos de gestos: se entrena con imágenes propias (decidido).
   - Cómo se hace el código y la base de datos de cartas y gestos.
@@ -131,9 +140,9 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - **Estructura del código (propuesta):** archivos separados para visión, lógica e interfaz, para hacerlos y probarlos en sesiones distintas.
 
 ## Preguntas abiertas
-1. Formato y tamaño del pixel art: se decide en la sesión de pixel art.
+1. ~~Formato y tamaño del pixel art~~: resuelto (lienzo 1070×1470, ver "Parte gráfica").
 2. Animaciones: cuáles y cuántas, según lo que cueste programarlas.
-3. El diseño de las cartas.
+3. ~~El diseño de las cartas~~: resuelto (diseños de Alberto).
 4. Estabilidad de la detección (~1 s): se decide al programar.
 5. Cómo se hace el código y la base de datos de las cartas.
 
@@ -141,7 +150,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Cartas de diseño propio, muy distintivas.
 - La jugada se confirma sola al detectar carta y gesto (orden indiferente).
 - Gestos fijos: atacar = puño, defender = palma, curarse = pulgar arriba, huir = "te quiero" 🤟, cargar = índice arriba.
-- Gráficos: ver "Objetivo de gráficos" (2–3 poses de espera + 1 pose de acción por capas + cara por capas + 1 fondo fijo, ya decidido).
+- Gráficos: ver "Parte gráfica" (3 poses de espera + pose de acción por capas: 5 gestos completos + capa de carta + capa de dedos; 1 emoción; 1 fondo fijo).
 - Webcam visible en pantalla en una ventanita.
 - Puntuación (ya actualizada en el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 3, ×2 a los 6, ×2.5 a los 9 (+0.5 cada 3); fallar una parte reinicia la racha. El multiplicador se aplica un turno después de alcanzar el escalón (a los 3 aciertos seguidos, el 4.º turno ya da ×1.5).
 - Primer borrador del juego por terminal en `parte_juego/juego.py` (teclas: elementos v/m/e/r/h, acciones a/d/c/h/g).
@@ -149,13 +158,13 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Programar en Windows.
 - Base de datos de gestos con imágenes propias.
 - Gestos: se entrenan con MediaPipe + clasificador propio con nuestros gestos (opción B). Alberto ya tiene código para ello; se irá subiendo al repo.
-- Pixel art: lo dibuja Alberto a partir de su modelo ya hecho (solo faltan los estados). Claude prepara la lista de piezas y lo integra en el juego.
+- Imágenes: las genera Alberto con IA (fondo magenta); Claude las limpia, alinea y monta las capas por código, y las integra en el juego.
 - Grupo y fecha de entrega: no relevantes para el scope.
 
 ## Estructura del repositorio
 - `parte_vision/`: código de visión (parte C). Incluye `Reconocimiento_Caartas.zip`.
 - `parte_juego/`: código del juego (parte B).
-- `parte_grafica/`: pixel art y diseño de cartas (parte A).
+- `parte_grafica/`: parte A. `assets/personaje/` (poses, gestos, fondo), `assets/cartas/` (cartas), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza y capas).
 
 ## Plan de trabajo (partes y estado)
 Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer en paralelo; D y E al final.
@@ -163,7 +172,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 | Parte | Contenido | Estado |
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ⬜ |
-| **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ⬜ |
+| **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | 🟡 (poses de espera, pose de acción por capas y cartas hechas; falta cerrar fondo/mesa) |
 | **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (lógica en terminal hecha, sin probar) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ⬜ |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ⬜ |
@@ -175,4 +184,5 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 2 (juego básico): borrador del juego por terminal en `parte_juego/juego.py` (reglas, máquina al azar, vidas, puntos, racha). Puntuación cambiada: fallar no resta puntos. Sin probar aún.
 - Sesión 2 (cambios): puntuación simplificada (+10 solo si aciertas las dos) y racha con multiplicador en `juego.py`.
 - Sesión 2 (racha): multiplicador cada 3 aciertos perfectos seguidos (+0.5 por escalón) con efecto retrasado 1 turno. El juego por terminal sigue sin probarse en una partida completa.
-- Sesión 3: `reglas_juego.pdf` regenerado con la puntuación y la racha nuevas.
+- Sesión 3: `reglas_juego.pdf` regenerado con la puntuación y la racha nuevas. Se trabaja directamente en `main`.
+- Sesión 3 (gráficos): cartas pasadas a estilo pixel art con IA y sin fondo; pose de acción completa (5 gestos generados con IA, alineados por código) con capas de carta (pixeladas ×3) y de dedos; scripts en `parte_grafica/herramientas/`. Detalle en "Parte gráfica".
