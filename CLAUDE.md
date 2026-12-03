@@ -57,14 +57,15 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 
 **Cartas del juego:** diseños originales de Alberto (`assets/cartas/originales/<nombre>.jpeg`, 1024×1536) pasados con IA a estilo pixel art y simplificados (`carta_*_pixel.png`, originales con fondo magenta) → sin fondo: `assets/cartas/carta_<elemento>_limpio.png`. Estructura de cada carta: título arriba, ilustración en el centro y emblema redondo abajo con icono blanco; un color dominante por carta.
 
-**Fondo:** salón tipo casino/bar, 1672×941 (16:9): `assets/fondo/fondo_prueba3.png` (incluye la mesa abajo). Prueba de composición: `comp_fondo3_grande.png`. Pendiente de cerrar.
+**Fondo:** salón tipo casino/bar, 1672×941 (16:9): `assets/fondo/fondo_prueba3.png` (incluye la mesa abajo). Prueba de composición: `comp_fondo3_grande.png`.
+- **Composición (fijada):** orden fondo → Ramón (no hay capa de mesa: Ramón va **encima** de la mesa, con brazos y codos apoyados). Coordenadas sobre el fondo de 1672×941: Ramón escalado ×0.553 (lienzo 1070×1470 → 592×813), **centrado** (esquina superior izquierda en x = 540). Altura: y = −26 en las poses de espera y y = −14 en la de acción (12 px más abajo para que los codos apoyen en el borde de la mesa, fila 748).
 
 **Herramientas (`parte_grafica/herramientas/`):**
 - `limpiar_magenta.py`: alinea los gestos con la maestra y quita el fondo magenta de gestos y cartas (genera los `_limpio.png`).
 - `capas_carta.py`: genera las capas de carta y la de dedos. Ajustes fijados arriba del script (alto, posición, pixelado).
 - Si se genera una imagen nueva: subirla con fondo magenta y volver a ejecutar los scripts.
 
-**Pendiente gráfico:** cerrar el fondo (¿mesa como capa aparte delante de Ramón?), animaciones modestas (respirar y mover carta por código; parpadeo opcional), más emociones si da tiempo. Las cartas físicas impresas para la visión ya las tiene Alberto.
+**Pendiente gráfico:** animaciones modestas (respirar y mover carta por código; parpadeo opcional), más emociones si da tiempo. Las cartas físicas impresas para la visión ya las tiene Alberto.
 
 ## Apartado 2: Visión por computador
 - Reconocer por webcam la carta (elemento) y el gesto (acción) del jugador.
@@ -172,7 +173,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 | Parte | Contenido | Estado |
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ⬜ |
-| **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | 🟡 (poses de espera, pose de acción por capas y cartas hechas; falta cerrar fondo/mesa) |
+| **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | 🟡 (poses de espera, pose de acción por capas, cartas y composición con el fondo hechas) |
 | **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (lógica en terminal hecha, sin probar) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ⬜ |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ⬜ |
