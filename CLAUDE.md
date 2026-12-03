@@ -41,11 +41,15 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - **Webcam en pantalla:** sí, en una ventanita, para que el jugador vea si se le reconoce.
 
 ### Parte gráfica (sesión 3)
+**Resumen de cómo funciona:** el juego dibuja el fondo (que ya incluye la mesa) y encima a Ramón, escalado y centrado. Ramón es o una pose de espera (imagen completa) o la pose de acción, que se monta con 3 capas: gesto + carta + dedos. Todo lo necesario está en `parte_grafica/assets/` y `parte_grafica/herramientas/componer_escena.py` lo monta exactamente como se aprobó.
+
 **Cómo se hacen las imágenes:** generadas con IA por Alberto, en estilo "pixel art" (no es pixel art real: ilustración en alta resolución con aspecto pixelado; no importa, solo cuenta el estilo visual). Se piden a la IA con **fondo magenta (#FF00FF)** y luego se quita por código. Para variantes de una misma imagen se usa la **edición de la IA sobre la imagen anterior** (cambiar solo una zona) para que no se mueva el resto.
 
-**Lienzo común del personaje:** 1070×1470 px, PNG con transparencia. Todas las imágenes de Ramón y todas las capas tienen este tamaño y se dibujan en la posición (0,0) del personaje, sin ajustar nada.
+**Lienzo común del personaje:** 1070×1470 px, PNG con transparencia. Todas las imágenes de Ramón y todas las capas tienen este tamaño: se superponen en (0,0) entre sí y **después** se escala el conjunto (o cada capa con el mismo factor y la misma posición) para colocarlo en el fondo.
 
-**Poses de espera (sin capas, imagen completa):** `assets/personaje/espera/ramon_sentado_limpio.png` (manos en la mesa), `ramon_sentado2_limpio.png` (mano levantada con dedos entrecerrados), `ramon_sentado3_limpio.png` (mano detrás de la cabeza). La cabeza se mueve un poco entre poses: es normal y no importa (descartada la regla de "cabeza fija" y la de "cara en capa común").
+**Prompts usados (para generar más):** se adjunta la imagen de referencia y se pide editar solo una zona, "keep everything exactly the same", fondo magenta plano. Cartas: redibujar en el estilo de Ramón, misma composición, simplificar mucho (formas grandes, paleta ~12–16 colores, emblema grande y claro), proporción 2:3. Gestos: sobre `ramon_gesto_defender` (maestra), cambiar solo la mano de la palma por el gesto pedido.
+
+**Poses de espera (sin capas, imagen completa)** en `assets/personaje/espera/`: **espera 1** = `ramon_sentado_limpio.png` (manos en la mesa), **espera 2** = `ramon_sentado2_limpio.png` (mano levantada con dedos entrecerrados), **espera 3** = `ramon_sentado3_limpio.png` (mano detrás de la cabeza). La cabeza se mueve un poco entre poses: es normal y no importa (descartada la regla de "cabeza fija" y la de "cara en capa común").
 
 **Pose de acción (por capas):** sale de la pose 2.
 - **Su mano derecha** (la que vemos a la **izquierda**): siempre igual, con los dedos entrecerrados, **sostiene la carta**.
@@ -63,6 +67,8 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 **Herramientas (`parte_grafica/herramientas/`):**
 - `limpiar_magenta.py`: alinea los gestos con la maestra y quita el fondo magenta de gestos y cartas (genera los `_limpio.png`).
 - `capas_carta.py`: genera las capas de carta y la de dedos. Ajustes fijados arriba del script (alto, posición, pixelado).
+- `componer_escena.py`: monta fondo + Ramón con la escala, posición y alturas fijadas (constantes arriba del script; **referencia para programar el juego**). Genera las 8 vistas previas aprobadas en `parte_grafica/previews/`.
+- Dependencias de los scripts: Pillow, numpy y opencv-python.
 - Si se genera una imagen nueva: subirla con fondo magenta y volver a ejecutar los scripts.
 
 **Pendiente gráfico:** animaciones modestas (respirar y mover carta por código; parpadeo opcional), más emociones si da tiempo. Las cartas físicas impresas para la visión ya las tiene Alberto.
@@ -165,7 +171,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 ## Estructura del repositorio
 - `parte_vision/`: código de visión (parte C). Incluye `Reconocimiento_Caartas.zip`.
 - `parte_juego/`: código del juego (parte B).
-- `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza y capas).
+- `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza, capas y composición), `previews/` (escenas aprobadas).
 
 ## Plan de trabajo (partes y estado)
 Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer en paralelo; D y E al final.
