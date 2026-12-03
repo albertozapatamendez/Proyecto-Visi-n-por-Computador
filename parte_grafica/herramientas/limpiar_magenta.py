@@ -47,17 +47,17 @@ def quitar_magenta(img):
     return np.dstack([out, alpha.astype(np.uint8)])
 
 
-base = cv2.imread(f"{P}/ramon_gesto_defender.png")
+base = cv2.imread(f"{P}/originales/ramon_gesto_defender.png")
 for g in ["defender", "atacar", "cargar", "curarse", "huir"]:
-    img = cv2.imread(f"{P}/ramon_gesto_{g}.png")
+    img = cv2.imread(f"{P}/originales/ramon_gesto_{g}.png")
     if g != "defender":
         img, e = alinear(base, img)
         print(g, "error tras alinear", round(e, 1))
-    cv2.imwrite(f"{P}/ramon_gesto_{g}_limpio.png", quitar_magenta(img))
+    cv2.imwrite(f"{P}/accion/ramon_gesto_{g}_limpio.png", quitar_magenta(img))
 
 for nombre, f in [("rayo", "carta_rayo_pixel"), ("vendaval", "carta_vendaval_pixel"),
                   ("volcan", "carta_volcan_pixel"), ("hongo", "hongo_carta_pixel"),
                   ("marea", "marea_carta_pixel")]:
-    img = cv2.imread(f"{C}/{f}.png")
+    img = cv2.imread(f"{C}/originales/{f}.png")
     cv2.imwrite(f"{C}/carta_{nombre}_limpio.png", quitar_magenta(img))
 print("ok")

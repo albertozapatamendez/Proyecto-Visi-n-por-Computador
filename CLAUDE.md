@@ -45,19 +45,19 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 
 **Lienzo común del personaje:** 1070×1470 px, PNG con transparencia. Todas las imágenes de Ramón y todas las capas tienen este tamaño y se dibujan en la posición (0,0) del personaje, sin ajustar nada.
 
-**Poses de espera (sin capas, imagen completa):** `assets/personaje/ramon_sentado_limpio.png` (manos en la mesa), `ramon_sentado2_limpio.png` (mano levantada con dedos entrecerrados), `ramon_sentado3_limpio.png` (mano detrás de la cabeza). La cabeza se mueve un poco entre poses: es normal y no importa (descartada la regla de "cabeza fija" y la de "cara en capa común").
+**Poses de espera (sin capas, imagen completa):** `assets/personaje/espera/ramon_sentado_limpio.png` (manos en la mesa), `ramon_sentado2_limpio.png` (mano levantada con dedos entrecerrados), `ramon_sentado3_limpio.png` (mano detrás de la cabeza). La cabeza se mueve un poco entre poses: es normal y no importa (descartada la regla de "cabeza fija" y la de "cara en capa común").
 
 **Pose de acción (por capas):** sale de la pose 2.
 - **Su mano derecha** (la que vemos a la **izquierda**): siempre igual, con los dedos entrecerrados, **sostiene la carta**.
 - **Su mano izquierda** (la que vemos a la **derecha**): hace el **gesto** de la acción.
-- **5 imágenes completas, una por gesto:** `assets/personaje/ramon_gesto_<accion>_limpio.png` (atacar, defender, curarse, huir, cargar). `ramon_gesto_defender` es la maestra; las otras 4 se generaron editándola y se **alinearon por código** con ella, para que la mano de la carta quede en el mismo sitio en las 5.
+- **5 imágenes completas, una por gesto:** `assets/personaje/accion/ramon_gesto_<accion>_limpio.png` (atacar, defender, curarse, huir, cargar). `ramon_gesto_defender` es la maestra; las otras 4 se generaron editándola y se **alinearon por código** con ella, para que la mano de la carta quede en el mismo sitio en las 5.
 - **Capas de carta:** `assets/capas/capa_carta_<elemento>.png` (volcan, marea, vendaval, rayo, hongo). La carta ya colocada en el lienzo 1070×1470: recta, en la mano, con 330 px de alto y **pixelada ×3** para que no se vea más nítida que Ramón.
 - **Capa de dedos:** `assets/capas/capa_dedos.png`. Solo los dedos de la mano de la carta; se dibuja encima para que la carta quede "agarrada" (tapa un poco el emblema, queda natural).
 - **Orden de dibujo en el juego:** `ramon_gesto_<accion>_limpio.png` → `capa_carta_<elemento>.png` → `capa_dedos.png`. Vale para cualquier combinación (5×5 = 25) sin dibujar nada más.
 
-**Cartas del juego:** diseños originales de Alberto (`assets/cartas/<nombre>.jpeg`, 1024×1536) pasados con IA a estilo pixel art y simplificados (`carta_*_pixel.png`, originales con fondo magenta) → sin fondo: `assets/cartas/carta_<elemento>_limpio.png`. Estructura de cada carta: título arriba, ilustración en el centro y emblema redondo abajo con icono blanco; un color dominante por carta.
+**Cartas del juego:** diseños originales de Alberto (`assets/cartas/originales/<nombre>.jpeg`, 1024×1536) pasados con IA a estilo pixel art y simplificados (`carta_*_pixel.png`, originales con fondo magenta) → sin fondo: `assets/cartas/carta_<elemento>_limpio.png`. Estructura de cada carta: título arriba, ilustración en el centro y emblema redondo abajo con icono blanco; un color dominante por carta.
 
-**Fondo:** salón tipo casino/bar, 1672×941 (16:9): `assets/personaje/fondo_prueba3.png` (incluye la mesa abajo). Prueba de composición: `comp_fondo3_grande.png`. Pendiente de cerrar.
+**Fondo:** salón tipo casino/bar, 1672×941 (16:9): `assets/fondo/fondo_prueba3.png` (incluye la mesa abajo). Prueba de composición: `comp_fondo3_grande.png`. Pendiente de cerrar.
 
 **Herramientas (`parte_grafica/herramientas/`):**
 - `limpiar_magenta.py`: alinea los gestos con la maestra y quita el fondo magenta de gestos y cartas (genera los `_limpio.png`).
@@ -164,7 +164,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 ## Estructura del repositorio
 - `parte_vision/`: código de visión (parte C). Incluye `Reconocimiento_Caartas.zip`.
 - `parte_juego/`: código del juego (parte B).
-- `parte_grafica/`: parte A. `assets/personaje/` (poses, gestos, fondo), `assets/cartas/` (cartas), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza y capas).
+- `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza y capas).
 
 ## Plan de trabajo (partes y estado)
 Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer en paralelo; D y E al final.

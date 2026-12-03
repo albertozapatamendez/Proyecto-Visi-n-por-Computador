@@ -25,7 +25,7 @@ def mascara_dedos(pose):
 
 
 os.makedirs(SALIDA, exist_ok=True)
-pose = Image.open(f"{A}/personaje/ramon_gesto_defender_limpio.png")
+pose = Image.open(f"{A}/personaje/accion/ramon_gesto_defender_limpio.png")
 dedos = pose.copy(); dedos.putalpha(mascara_dedos(pose))
 dedos.save(f"{SALIDA}/capa_dedos.png")
 
