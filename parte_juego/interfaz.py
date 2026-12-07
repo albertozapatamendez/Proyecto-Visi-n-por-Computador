@@ -44,6 +44,7 @@ TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Cura
 SALTO = [(220, 24), (120, 6)]   # saltito al sacar la carta: (duración ms, altura px) = salto + rebote pequeño
 LETRAS_POR_SEG = 40             # velocidad del texto tipo máquina de escribir
 MENEO = [(-2, 45), (2, 45), (-1, 45), (1, 45)]   # al entrar en pose de espera: (px en x, ms); [] = sin meneo
+SACUDIDA = [(-8, 50), (8, 50), (-6, 50), (6, 50), (-3, 50), (3, 50)]   # corazones al perder vida: (px en x, ms)
 
 
 # Marcador (puntos y racha) estilo recreativa
@@ -102,9 +103,9 @@ def desplazamiento_salto(ms):
     return 0
 
 
-def desplazamiento_meneo(ms):
+def desplazamiento_meneo(ms, pasos=MENEO):
     """Pequeño movimiento izquierda-derecha (px en x) ms milisegundos después de cambiar de pose de espera."""
-    for dx, dur in MENEO:
+    for dx, dur in pasos:
         if ms < dur:
             return dx
         ms -= dur
@@ -239,6 +240,7 @@ class Partida:
             "ganados": ganados, "mult": mult, "perdidas": perdidas,
             "frase": random.choice(FRASES[perdidas]),
             "pose": random.choice(list(Y_ESPERA)),   # pose de espera mientras habla
+            "t_res": pygame.time.get_ticks(),         # cuándo se resolvió (sacudida de corazones y pop de tu jugada)
             "jugada": jugada,                         # primero se muestra esta línea...
             "t": pygame.time.get_ticks() + len(jugada) * 1000 // LETRAS_POR_SEG + PAUSA_JUGADA,
             # ...y en el instante "t" Ramón empieza a hablar (pose de espera + meneo + frase)
@@ -314,9 +316,11 @@ def main():
 
         # Marcador arriba a la izquierda (provisional)
         # Vidas: 3 corazones, cada uno vale 2 vidas (lleno, medio o vacío)
+        r = partida.resultado
+        sacude = desplazamiento_meneo(pygame.time.get_ticks() - r["t_res"], SACUDIDA) if r and r["perdidas"] else 0
         for i in range(3):
             resto = partida.vidas - 2 * i
-            pantalla.blit(corazon["lleno" if resto >= 2 else "medio" if resto == 1 else "vacio"], (40 + i * 75, 25))
+            pantalla.blit(corazon["lleno" if resto >= 2 else "medio" if resto == 1 else "vacio"], (40 + sacude + i * 75, 25))
         # Puntos y racha (el multiplicador solo cuando lo hay)
         marcador.dibujar(pantalla, partida, f_num, f_etq)
 
@@ -342,7 +346,8 @@ def main():
             col_a = BLANCO if r is None else (VERDE if r["ok_acc"] else ROJO)
             for etq, valor, col, xx in (("TU CARTA", partida.elemento, col_e, 40), ("TU GESTO", partida.accion, col_a, 330)):
                 poner(pantalla, texto_borde(f_etq, etq, BLANCO), (xx, 207))
-                poner(pantalla, texto_borde(f_num, (valor or "?").upper(), col), (xx, 245))
+                pop = crecer(pygame.time.get_ticks() - r["t_res"], POP) if r else 1   # pop al ponerse verde/rojo
+                poner(pantalla, texto_borde(f_num, (valor or "?").upper(), col), (xx, 245), pop)
 
         pygame.display.flip()
         reloj.tick(60)
