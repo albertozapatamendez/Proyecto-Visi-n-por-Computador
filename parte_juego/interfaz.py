@@ -154,7 +154,7 @@ def main():
     cartas = {c: cargar(f"{A}/capas/capa_carta_{archivo(c)}.png", tam) for c in juego.ELEMENTOS}
     dedos = cargar(f"{A}/capas/capa_dedos.png", tam)
     cuadro = pygame.image.load(f"{A}/interfaz/cuadro_texto.png").convert_alpha()
-    f_dialogo = fuente(34)
+    f_dialogo = fuente(32)
     f_grande, f_normal, f_peq = pygame.font.SysFont(None, 56), pygame.font.SysFont(None, 44), pygame.font.SysFont(None, 34)
 
     partida = None      # None = pantalla inicial
