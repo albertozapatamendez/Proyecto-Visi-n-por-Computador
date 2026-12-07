@@ -54,6 +54,7 @@ POP = (250, 0.35)          # al ganar puntos el número crece: (duración ms, cu
 LATIDO = (300, 0.4)        # al subir el multiplicador: (duración ms, cuánto crece)
 
 ESPERA_MS = (1500, 3500)   # Ramón espera entre 1.5 y 3.5 s al empezar cada turno
+PAUSA_JUGADA = 1000        # ms que se queda "Has jugado X + Y." (ya escrito) antes de la frase de Ramón
 
 # Frases de Ramón tras resolver el turno, según las vidas que pierde el jugador (0, 1 o 2)
 FRASES = {
@@ -231,13 +232,16 @@ class Partida:
         ganados = pts * mult
         self.puntos += ganados
         self.vidas -= perdidas
+        jugada = f"Has jugado {self.elemento} + {self.accion}."
         self.resultado = {
             "ok_elem": self.elemento in juego.ELEMENTOS[self.maquina[0]],
             "ok_acc": self.accion in juego.ACCIONES[self.maquina[1]],
             "ganados": ganados, "mult": mult, "perdidas": perdidas,
             "frase": random.choice(FRASES[perdidas]),
             "pose": random.choice(list(Y_ESPERA)),   # pose de espera mientras habla
-            "t": pygame.time.get_ticks(),             # cuándo empezó a hablar (para el meneo)
+            "jugada": jugada,                         # primero se muestra esta línea...
+            "t": pygame.time.get_ticks() + len(jugada) * 1000 // LETRAS_POR_SEG + PAUSA_JUGADA,
+            # ...y en el instante "t" Ramón empieza a hablar (pose de espera + meneo + frase)
         }
 
     @property
@@ -295,7 +299,8 @@ def main():
             continue
         if partida.terminada:
             pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
-        elif partida.esperando or partida.resultado:     # piensa o habla: pose de espera
+        elif partida.esperando or (partida.resultado and pygame.time.get_ticks() >= partida.resultado["t"]):
+            # piensa o habla: pose de espera
             p = partida.resultado["pose"] if partida.resultado else partida.pose_espera
             desde = partida.resultado["t"] if partida.resultado else partida.inicio
             dx = desplazamiento_meneo(pygame.time.get_ticks() - desde)
@@ -325,7 +330,9 @@ def main():
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón juega {} + {}.".format(*partida.maquina)])
             texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 195))
             texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 230))
-        else:
+        elif pygame.time.get_ticks() < r["t"]:           # primero tu jugada...
+            dialogo(pantalla, cuadro, f_dialogo, [r["jugada"]])
+        else:                                            # ...y después habla Ramón
             dialogo(pantalla, cuadro, f_dialogo, [f"Ramón: {r['frase']}"], flecha=True)
 
         # Tu jugada arriba a la derecha (provisional)
