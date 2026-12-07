@@ -193,6 +193,7 @@ def main():
     cartas = {c: cargar(f"{A}/capas/capa_carta_{archivo(c)}.png", tam) for c in juego.ELEMENTOS}
     dedos = cargar(f"{A}/capas/capa_dedos.png", tam)
     cuadro = pygame.image.load(f"{A}/interfaz/cuadro_texto.png").convert_alpha()
+    corazon = {n: pygame.image.load(f"{A}/interfaz/corazon_{n}.png").convert_alpha() for n in ("lleno", "medio", "vacio")}
     f_dialogo = fuente(32)
     f_grande, f_normal, f_peq = pygame.font.SysFont(None, 56), pygame.font.SysFont(None, 44), pygame.font.SysFont(None, 34)
 
@@ -241,8 +242,14 @@ def main():
                 pantalla.blit(capa, (x, y))
 
         # Marcador arriba a la izquierda (provisional)
-        texto(pantalla, f_normal, f"Vidas: {partida.vidas}   Puntos: {partida.puntos:g}   "
-              f"Racha: {partida.racha} (x{juego.multiplicador(partida.racha):g})", (40, 30))
+        # Vidas: 3 corazones, cada uno vale 2 vidas (lleno, medio o vacío)
+        for i in range(3):
+            resto = partida.vidas - 2 * i
+            pantalla.blit(corazon["lleno" if resto >= 2 else "medio" if resto == 1 else "vacio"], (40 + i * 75, 25))
+        # Puntos y racha (el multiplicador solo cuando lo hay)
+        mult = juego.multiplicador(partida.racha)
+        texto(pantalla, f_normal, f"Puntos: {partida.puntos:g}   Racha: {partida.racha}"
+              + (f"  (x{mult:g})" if mult > 1 else ""), (40, 100))
 
         r = partida.resultado
         if partida.terminada:
@@ -252,8 +259,8 @@ def main():
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
         elif r is None:
             dialogo(pantalla, cuadro, f_dialogo, [f"Ramón juega {elem_m} + {acc_m}."])
-            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 80))
-            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 115))
+            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 150))
+            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 185))
         else:
             dialogo(pantalla, cuadro, f_dialogo, [f"Ramón: {r['frase']}"], flecha=True)
 
