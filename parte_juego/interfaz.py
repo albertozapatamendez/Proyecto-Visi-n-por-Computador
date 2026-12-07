@@ -328,8 +328,9 @@ def main():
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
         elif r is None:
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón juega {} + {}.".format(*partida.maquina)])
-            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 290))
-            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 325))
+            for i, ayuda in enumerate(("1 Volcán  2 Marea  3 Vendaval", "4 Rayo  5 Hongo", "",
+                                       "A Atacar  D Defender  C Curarse", "H Huir  G Cargar")):
+                texto(pantalla, f_peq, ayuda, (ANCHO - 40 - f_peq.size(ayuda)[0], 660 + i * 35))   # abajo a la derecha
         elif pygame.time.get_ticks() < r["t"]:           # primero tu jugada...
             dialogo(pantalla, cuadro, f_dialogo, [r["jugada"]])
         else:                                            # ...y después habla Ramón
@@ -339,7 +340,7 @@ def main():
         if not partida.terminada and not partida.esperando:
             col_e = BLANCO if r is None else (VERDE if r["ok_elem"] else ROJO)
             col_a = BLANCO if r is None else (VERDE if r["ok_acc"] else ROJO)
-            for etq, valor, col, xx in (("CARTA", partida.elemento, col_e, 40), ("GESTO", partida.accion, col_a, 330)):
+            for etq, valor, col, xx in (("TU CARTA", partida.elemento, col_e, 40), ("TU GESTO", partida.accion, col_a, 330)):
                 poner(pantalla, texto_borde(f_etq, etq, BLANCO), (xx, 207))
                 poner(pantalla, texto_borde(f_num, (valor or "?").upper(), col), (xx, 245))
 
