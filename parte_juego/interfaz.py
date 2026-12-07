@@ -213,7 +213,7 @@ def main():
             texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 80))
             texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 115))
         else:
-            dialogo(pantalla, cuadro, f_dialogo, [r["frase"]], flecha=True)
+            dialogo(pantalla, cuadro, f_dialogo, [f"Ramón: {r['frase']}"], flecha=True)
 
         # Tu jugada arriba a la derecha (provisional)
         if not partida.terminada and not partida.esperando:
