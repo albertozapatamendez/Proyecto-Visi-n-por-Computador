@@ -265,7 +265,7 @@ def main():
     corazon = {n: pygame.image.load(f"{A}/interfaz/corazon_{n}.png").convert_alpha() for n in ("lleno", "medio", "vacio")}
     f_dialogo = fuente(32)
     f_num, f_etq = fuente(32, F_NUMEROS), fuente(24, F_ETIQUETAS)
-    f_grande, f_normal, f_peq = pygame.font.SysFont(None, 56), pygame.font.SysFont(None, 44), pygame.font.SysFont(None, 34)
+    f_peq = pygame.font.SysFont(None, 34)
 
     partida = None      # None = pantalla inicial
     seguir = True
@@ -328,26 +328,20 @@ def main():
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
         elif r is None:
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón juega {} + {}.".format(*partida.maquina)])
-            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 195))
-            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 230))
+            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 290))
+            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 325))
         elif pygame.time.get_ticks() < r["t"]:           # primero tu jugada...
             dialogo(pantalla, cuadro, f_dialogo, [r["jugada"]])
         else:                                            # ...y después habla Ramón
             dialogo(pantalla, cuadro, f_dialogo, [f"Ramón: {r['frase']}"], flecha=True)
 
-        # Tu jugada arriba a la derecha (provisional)
+        # Tu jugada, debajo del marcador (mismo estilo); verde/rojo al resolver
         if not partida.terminada and not partida.esperando:
-            elem, acc = partida.elemento or "?", partida.accion or "?"
             col_e = BLANCO if r is None else (VERDE if r["ok_elem"] else ROJO)
             col_a = BLANCO if r is None else (VERDE if r["ok_acc"] else ROJO)
-            partes = [("Tu jugada: ", BLANCO), (elem, col_e), (" + ", BLANCO), (acc, col_a)]
-            x0 = ANCHO - 40 - sum(f_grande.size(s)[0] for s, _ in partes)
-            for s, c in partes:
-                texto(pantalla, f_grande, s, (x0, 30), c)
-                x0 += f_grande.size(s)[0]
-            if r is not None:
-                res = f"+{r['ganados']:g} puntos (x{r['mult']:g})" if r["ganados"] else f"-{r['perdidas']} vida(s)"
-                texto(pantalla, f_normal, res, (ANCHO - 40 - f_normal.size(res)[0], 90))
+            for etq, valor, col, xx in (("CARTA", partida.elemento, col_e, 40), ("GESTO", partida.accion, col_a, 330)):
+                poner(pantalla, texto_borde(f_etq, etq, BLANCO), (xx, 207))
+                poner(pantalla, texto_borde(f_num, (valor or "?").upper(), col), (xx, 245))
 
         pygame.display.flip()
         reloj.tick(60)
