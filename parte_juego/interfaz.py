@@ -39,6 +39,10 @@ TECLAS_ELEMENTO = {pygame.K_1: "Volcán", pygame.K_2: "Marea", pygame.K_3: "Vend
 TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Curarse",
                  pygame.K_h: "Huir", pygame.K_g: "Cargar"}
 
+# Animaciones (por código, sin frames nuevos)
+SALTO = [(220, 24), (120, 6)]   # saltito al sacar la carta: (duración ms, altura px) = salto + rebote pequeño
+LETRAS_POR_SEG = 40             # velocidad del texto tipo máquina de escribir
+
 ESPERA_MS = (1500, 3500)   # Ramón espera entre 1.5 y 3.5 s al empezar cada turno
 
 # Frases de Ramón tras resolver el turno, según las vidas que pierde el jugador (0, 1 o 2)
@@ -78,13 +82,35 @@ def fuente(tam):
     return pygame.font.SysFont(None, round(tam * 1.4))
 
 
+def desplazamiento_salto(ms):
+    """Cuánto sube Ramón (px, negativo = arriba) ms milisegundos después de sacar la carta."""
+    for dur, alto in SALTO:
+        if ms < dur:
+            u = ms / dur
+            return -round(alto * 4 * u * (1 - u))   # parábola: sube y baja
+        ms -= dur
+    return 0
+
+
+_texto_actual = {"lineas": None, "inicio": 0}
+
+
 def dialogo(pantalla, cuadro, f, lineas, flecha=False):
-    """Cuadro de diálogo inferior estilo Pokémon con 1-2 líneas de texto; flecha = 'pulsa para seguir'."""
+    """Cuadro de diálogo inferior estilo Pokémon con 1-2 líneas de texto.
+    Las letras aparecen una a una (máquina de escribir); flecha = 'pulsa para seguir' al terminar."""
+    ahora = pygame.time.get_ticks()
+    if lineas != _texto_actual["lineas"]:                         # texto nuevo: empezar a escribir
+        _texto_actual.update(lineas=lineas, inicio=ahora)
+    visibles = int((ahora - _texto_actual["inicio"]) * LETRAS_POR_SEG / 1000)
     x, y = CUADRO_POS
     pantalla.blit(cuadro, (x, y))
     for i, l in enumerate(lineas[:2]):
-        pantalla.blit(f.render(l, True, TEXTO_CUADRO), (x + 55, y + 40 + i * 62))
-    if flecha and (pygame.time.get_ticks() // 400) % 2:          # flecha parpadeando abajo a la derecha
+        parte = l[:max(0, visibles)]
+        visibles -= len(l)
+        if parte:
+            pantalla.blit(f.render(parte, True, TEXTO_CUADRO), (x + 55, y + 40 + i * 62))
+    completo = visibles >= 0
+    if flecha and completo and (ahora // 400) % 2:               # flecha parpadeando abajo a la derecha
         fx, fy = x + cuadro.get_width() - 70, y + cuadro.get_height() - 55
         pygame.draw.polygon(pantalla, TEXTO_CUADRO, [(fx, fy), (fx + 24, fy), (fx + 12, fy + 16)])
 
@@ -196,6 +222,7 @@ def main():
         else:                                            # juega: pose de acción
             elem_m, acc_m = partida.maquina
             y = round(Y_ACCION[acc_m] * ESC)
+            y += desplazamiento_salto(pygame.time.get_ticks() - partida.inicio - partida.espera_ms)
             for capa in (gestos[acc_m], cartas[elem_m], dedos):   # gesto -> carta -> dedos
                 pantalla.blit(capa, (x, y))
 
