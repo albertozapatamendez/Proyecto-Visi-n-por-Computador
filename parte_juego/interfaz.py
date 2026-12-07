@@ -134,6 +134,7 @@ class Partida:
             "ok_acc": self.accion in juego.ACCIONES[self.maquina[1]],
             "ganados": ganados, "mult": mult, "perdidas": perdidas,
             "frase": random.choice(FRASES[perdidas]),
+            "pose": random.choice(list(Y_ESPERA)),   # pose de espera mientras habla
         }
 
     @property
@@ -189,10 +190,10 @@ def main():
             continue
         if partida.terminada:
             pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
-        elif partida.esperando:
-            p = partida.pose_espera
+        elif partida.esperando or partida.resultado:     # piensa o habla: pose de espera
+            p = partida.resultado["pose"] if partida.resultado else partida.pose_espera
             pantalla.blit(espera[p], (x, round(Y_ESPERA[p] * ESC)))
-        else:
+        else:                                            # juega: pose de acción
             elem_m, acc_m = partida.maquina
             y = round(Y_ACCION[acc_m] * ESC)
             for capa in (gestos[acc_m], cartas[elem_m], dedos):   # gesto -> carta -> dedos
