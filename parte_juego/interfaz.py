@@ -65,26 +65,28 @@ def cargar(ruta, tam):
     return pygame.transform.smoothscale(img, tam)
 
 
-def bocadillo(pantalla, fuente, msg):
-    """Bocadillo de diálogo de Ramón, a la derecha de su cabeza (parte la frase en líneas)."""
-    lineas, actual = [], ""
-    for palabra in msg.split():
-        prueba = (actual + " " + palabra).strip()
-        if fuente.size(prueba)[0] > 520 and actual:
-            lineas.append(actual)
-            actual = palabra
-        else:
-            actual = prueba
-    lineas.append(actual)
-    alto_linea = fuente.get_linesize()
-    ancho = max(fuente.size(l)[0] for l in lineas)
-    caja = pygame.Rect(1270, 230, ancho + 50, alto_linea * len(lineas) + 30)
-    pico = [(caja.left + 10, caja.bottom - 25), (caja.left - 40, caja.bottom + 10), (caja.left + 35, caja.bottom - 5)]
-    pygame.draw.polygon(pantalla, BLANCO, pico)
-    pygame.draw.rect(pantalla, BLANCO, caja, border_radius=18)
-    pygame.draw.rect(pantalla, (40, 30, 20), caja, 3, border_radius=18)
-    for i, l in enumerate(lineas):
-        pantalla.blit(fuente.render(l, True, (30, 20, 10)), (caja.x + 25, caja.y + 15 + i * alto_linea))
+TEXTO_CUADRO = (60, 40, 25)   # marrón oscuro para escribir dentro del cuadro sepia
+CUADRO_POS = (40, 875)        # cuadro de diálogo (assets/interfaz/cuadro_texto.png, 1840x190)
+
+
+def fuente(tam):
+    """Fuente "Pokemon Classic" si está en assets/fuentes/; si no, la de Pygame por defecto."""
+    carpeta = os.path.join(A, "fuentes")
+    ttf = [f for f in os.listdir(carpeta) if f.lower().endswith((".ttf", ".otf"))] if os.path.isdir(carpeta) else []
+    if ttf:
+        return pygame.font.Font(os.path.join(carpeta, ttf[0]), tam)
+    return pygame.font.SysFont(None, round(tam * 1.4))
+
+
+def dialogo(pantalla, cuadro, f, lineas, flecha=False):
+    """Cuadro de diálogo inferior estilo Pokémon con 1-2 líneas de texto; flecha = 'pulsa para seguir'."""
+    x, y = CUADRO_POS
+    pantalla.blit(cuadro, (x, y))
+    for i, l in enumerate(lineas[:2]):
+        pantalla.blit(f.render(l, True, TEXTO_CUADRO), (x + 55, y + 40 + i * 62))
+    if flecha and (pygame.time.get_ticks() // 400) % 2:          # flecha parpadeando abajo a la derecha
+        fx, fy = x + cuadro.get_width() - 70, y + cuadro.get_height() - 55
+        pygame.draw.polygon(pantalla, TEXTO_CUADRO, [(fx, fy), (fx + 24, fy), (fx + 12, fy + 16)])
 
 
 def texto(pantalla, fuente, msg, pos, color=BLANCO):
@@ -151,7 +153,9 @@ def main():
     gestos = {g: cargar(f"{A}/personaje/accion/ramon_gesto_{archivo(g)}_limpio.png", tam) for g in Y_ACCION}
     cartas = {c: cargar(f"{A}/capas/capa_carta_{archivo(c)}.png", tam) for c in juego.ELEMENTOS}
     dedos = cargar(f"{A}/capas/capa_dedos.png", tam)
-    f_grande, f_normal = pygame.font.SysFont(None, 64), pygame.font.SysFont(None, 44)
+    cuadro = pygame.image.load(f"{A}/interfaz/cuadro_texto.png").convert_alpha()
+    f_dialogo = fuente(34)
+    f_grande, f_normal, f_peq = pygame.font.SysFont(None, 56), pygame.font.SysFont(None, 44), pygame.font.SysFont(None, 34)
 
     partida = None      # None = pantalla inicial
     seguir = True
@@ -174,12 +178,12 @@ def main():
             elif e.key == pygame.K_SPACE and partida.resultado:
                 partida.nuevo_turno()
 
-        # --- Dibujo: fondo -> Ramón -> textos ---
+        # --- Dibujo: fondo -> Ramón -> cuadro de diálogo -> textos ---
         pantalla.blit(fondo, (0, 0))
         x = round(X_RAMON * ESC)
         if partida is None:                                   # pantalla inicial
             pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
-            texto(pantalla, f_grande, "Pulsa ESPACIO para jugar", (660, 960), AMARILLO)
+            dialogo(pantalla, cuadro, f_dialogo, ["Pulsa ESPACIO para jugar"], flecha=True)
             pygame.display.flip()
             reloj.tick(60)
             continue
@@ -194,34 +198,36 @@ def main():
             for capa in (gestos[acc_m], cartas[elem_m], dedos):   # gesto -> carta -> dedos
                 pantalla.blit(capa, (x, y))
 
-        # Marcador (provisional, el paso 6 lo hará bonito)
+        # Marcador arriba a la izquierda (provisional)
         texto(pantalla, f_normal, f"Vidas: {partida.vidas}   Puntos: {partida.puntos:g}   "
               f"Racha: {partida.racha} (x{juego.multiplicador(partida.racha):g})", (40, 30))
 
+        r = partida.resultado
         if partida.terminada:
-            texto(pantalla, f_grande, f"Fin de la partida - Puntos: {partida.puntos:g}", (560, 940), AMARILLO)
-            texto(pantalla, f_normal, "R = nueva partida   ESC = salir", (720, 1010))
+            dialogo(pantalla, cuadro, f_dialogo, [f"Fin de la partida. Puntos: {partida.puntos:g}",
+                                                  "R = nueva partida    ESC = salir"])
         elif partida.esperando:
-            texto(pantalla, f_grande, "Ramón está pensando...", (40, 930))
+            dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
+        elif r is None:
+            dialogo(pantalla, cuadro, f_dialogo, [f"Ramón juega {elem_m} + {acc_m}."])
+            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 80))
+            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 115))
         else:
-            texto(pantalla, f_normal, f"Ramón juega: {elem_m} + {acc_m}", (40, 80), AMARILLO)
-            r = partida.resultado
-            elem = partida.elemento or "?"
-            acc = partida.accion or "?"
-            if r is None:
-                texto(pantalla, f_grande, f"Tu jugada: {elem} + {acc}", (40, 930))
-                texto(pantalla, f_normal, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo     "
-                      "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 1010))
-            else:
-                texto(pantalla, f_grande, f"Tu jugada: ", (40, 930))
-                x0 = 40 + f_grande.size("Tu jugada: ")[0]
-                texto(pantalla, f_grande, elem, (x0, 930), VERDE if r["ok_elem"] else ROJO)
-                x0 += f_grande.size(elem + " + ")[0]
-                texto(pantalla, f_grande, "+", (x0 - f_grande.size("+ ")[0], 930))
-                texto(pantalla, f_grande, acc, (x0, 930), VERDE if r["ok_acc"] else ROJO)
+            dialogo(pantalla, cuadro, f_dialogo, [r["frase"]], flecha=True)
+
+        # Tu jugada arriba a la derecha (provisional)
+        if not partida.terminada and not partida.esperando:
+            elem, acc = partida.elemento or "?", partida.accion or "?"
+            col_e = BLANCO if r is None else (VERDE if r["ok_elem"] else ROJO)
+            col_a = BLANCO if r is None else (VERDE if r["ok_acc"] else ROJO)
+            partes = [("Tu jugada: ", BLANCO), (elem, col_e), (" + ", BLANCO), (acc, col_a)]
+            x0 = ANCHO - 40 - sum(f_grande.size(s)[0] for s, _ in partes)
+            for s, c in partes:
+                texto(pantalla, f_grande, s, (x0, 30), c)
+                x0 += f_grande.size(s)[0]
+            if r is not None:
                 res = f"+{r['ganados']:g} puntos (x{r['mult']:g})" if r["ganados"] else f"-{r['perdidas']} vida(s)"
-                texto(pantalla, f_normal, f"{res}      ESPACIO = siguiente turno", (40, 1010))
-                bocadillo(pantalla, f_normal, r["frase"])
+                texto(pantalla, f_normal, res, (ANCHO - 40 - f_normal.size(res)[0], 90))
 
         pygame.display.flip()
         reloj.tick(60)

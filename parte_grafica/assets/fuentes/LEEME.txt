@@ -1,0 +1,2 @@
+Poner aquí el archivo .ttf de la fuente "Pokemon Classic".
+El juego (parte_juego/interfaz.py) usa el primer .ttf/.otf que encuentre en esta carpeta.
