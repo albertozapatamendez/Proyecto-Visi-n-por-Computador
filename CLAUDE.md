@@ -36,7 +36,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   - Al otro lado, de frente, el oponente: **Ramón**, estilo pixel art (ver "Parte gráfica").
   - Fondo fijo (decidido por Alberto; un único fondo).
 - **Poses de espera:** 3 (hechas). **Pose de acción:** por capas (hecha). Ver "Parte gráfica".
-- **Emociones:** de momento solo 1 (sonriente). Más adelante quizá otras.
+- **Emociones:** solo 1 (sonriente). Más emociones descartadas (sesión 4).
 - **Animaciones:** muy modestas, si no cuestan mucho. Se decide al programar; si cuestan mucho, se prescinde.
 - **Webcam en pantalla:** sí, en una ventanita, para que el jugador vea si se le reconoce.
 
@@ -71,7 +71,24 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - Dependencias de los scripts: Pillow, numpy y opencv-python.
 - Si se genera una imagen nueva: subirla con fondo magenta y volver a ejecutar los scripts.
 
-**Pendiente gráfico:** animaciones modestas (respirar y mover carta por código; parpadeo opcional), más emociones si da tiempo. Las cartas físicas impresas para la visión ya las tiene Alberto.
+**Estado (fin sesión 4):** apartado gráfico e interfaz **dados por terminados por ahora**. Las cartas físicas impresas para la visión ya las tiene Alberto.
+
+### Interfaz del juego (`parte_juego/interfaz.py`, sesión 4) — cómo está montada
+- **Capas de dibujo:** fondo → Ramón (pose de espera o acción por capas) → cuadro de diálogo → HUD.
+- **Flujo de un turno:** Ramón piensa (pose de espera al azar, `ESPERA_MS` 1,5–3,5 s, meneo `MENEO`) → juega (pose de acción + saltito `SALTO`; cuadro: "Ramón juega X + Y.") → el jugador elige carta y gesto en cualquier orden → se resuelve: cuadro "Has jugado X + Y." (Ramón sigue en acción, `PAUSA_JUGADA`) → Ramón habla (otra pose de espera + meneo; frase de `FRASES` según vidas perdidas 0/1/2, editable por Alberto) → ESPACIO = turno siguiente.
+- **Cuadro de diálogo:** abajo, sepia estilo Pokémon (`assets/interfaz/cuadro_texto.png`), fuente Pokemon Classic 32, texto tipo máquina de escribir (`LETRAS_POR_SEG`), flecha ▼ al terminar.
+- **HUD arriba a la izquierda:** 3 corazones (2 vidas cada uno, se vacían de medio en medio; se sacuden al perder vida, `SACUDIDA`); PUNTOS (6 cifras, suben poco a poco `CONTAR_MS` + pop `POP`) y RACHA (+ multiplicador dorado con latido `LATIDO`, solo si > ×1); debajo TU CARTA / TU GESTO ("?" hasta elegir, verde/rojo + pop al resolver). Fuentes pixel OFL: números Press Start 2P (sin tildes), etiquetas Silkscreen; con contorno negro (`texto_borde`).
+- **Arriba a la derecha: libre, reservado para la ventanita de la webcam.**
+- **Ayuda de teclas (temporal):** abajo a la derecha; se quitará cuando funcione la visión.
+- Todos los tiempos y tamaños de efectos son constantes arriba del archivo.
+
+### Pendientes del juego/interfaz
+- **Importante (parte D):** ventanita de la webcam arriba a la derecha + **barra de "detectando..."** que se rellena mientras se mantiene la carta/gesto (~1 s de estabilidad).
+- Quitar la ayuda de teclas cuando haya visión.
+- Alberto quizá cambie frases de `FRASES`.
+- Sonidos (clic de texto, acierto, perder vida, música): Alberto se lo apunta.
+- Secundario: pantalla de fin de partida más vistosa con récord guardado; "cómo se juega" en la pantalla inicial.
+- Descartado: más emociones de Ramón, respiración.
 
 ## Apartado 2: Visión por computador
 - Reconocer por webcam la carta (elemento) y el gesto (acción) del jugador.
@@ -88,7 +105,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - **Hardware:** webcam del portátil o el móvil como webcam (p. ej. apps tipo DroidCam/Iriun). Gráfica AMD Radeon (sin CUDA): si se entrena una red, hacerlo en CPU o con modelos ligeros.
 - **Pendientes de visión:**
   - Diseño de las cartas: hecho por Alberto (ver "Parte gráfica").
-  - Estabilidad: que solo cuente una detección si se mantiene ~1 s (decidir al programar).
+  - Estabilidad: que solo cuente una detección si se mantiene ~1 s, mostrada con una barra de "detectando..." junto a la webcam (decidido que es importante).
   - Base de datos de gestos: se entrena con imágenes propias (decidido).
   - Cómo se hace el código y la base de datos de cartas y gestos.
 
@@ -180,8 +197,8 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 | Parte | Contenido | Estado |
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
-| **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | 🟡 (poses de espera, pose de acción por capas, cartas y composición con el fondo hechas) |
-| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa con teclado en Pygame; falta interfaz bonita, ventanita webcam y animaciones) |
+| **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
+| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa con teclado, interfaz y animaciones hechas; falta ventanita webcam + barra de detección, quitar ayuda de teclas y sonidos) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ⬜ |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ⬜ |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ |
@@ -211,3 +228,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 4 (tu jugada en el HUD): "Tu jugada" pasa arriba a la izquierda, debajo de puntos/racha, con el mismo estilo: etiquetas "CARTA" y "GESTO" (Silkscreen) y valor en mayúsculas (Press Start 2P, sin tildes en esa fuente), "?" hasta elegir; verde/rojo al resolver. Quitada la línea provisional "+X puntos / -X vidas". Ayuda de teclas bajada a y = 290/325.
 - Sesión 4 (ajustes HUD): etiquetas "TU CARTA" / "TU GESTO" para que se entienda que es la jugada del jugador. Ayuda de teclas (temporal) abajo a la derecha, en 4 líneas cortas, entre Ramón y el cuadro.
 - Sesión 4 (efectos al resolver): si pierdes vida, los 3 corazones se sacuden a izquierda y derecha (`SACUDIDA`: ±8, ±6, ±3 px, 50 ms cada uno). TU CARTA / TU GESTO hacen un "pop" (`POP`) al ponerse en verde o rojo.
+- Sesión 4 (cierre): apartado gráfico e interfaz dados por terminados por ahora. Resumen de la interfaz y pendientes en "Interfaz del juego" y "Pendientes del juego/interfaz". Siguiente paso natural: parte C (visión).
