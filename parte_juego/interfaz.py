@@ -14,6 +14,7 @@ Paso actual: partida completa con teclado (la visión llegará después).
 Los valores de posición vienen de la sesión gráfica (CLAUDE.md, "Parte gráfica"):
 están medidos sobre el fondo original de 1672x941 y aquí se escalan a la pantalla.
 """
+import math
 import os
 import random
 import pygame
@@ -45,6 +46,13 @@ LETRAS_POR_SEG = 40             # velocidad del texto tipo máquina de escribir
 MENEO = [(-2, 45), (2, 45), (-1, 45), (1, 45)]   # al entrar en pose de espera: (px en x, ms); [] = sin meneo
 
 
+# Marcador (puntos y racha) estilo recreativa
+F_DIALOGO, F_NUMEROS, F_ETIQUETAS = "Pokemon Classic.ttf", "PressStart2P-Regular.ttf", "Silkscreen-Regular.ttf"
+DORADO = (255, 200, 40)
+CONTAR_MS = 500            # los puntos suben poco a poco hasta el valor nuevo en este tiempo
+POP = (250, 0.35)          # al ganar puntos el número crece: (duración ms, cuánto crece: 0.35 = +35 %)
+LATIDO = (300, 0.4)        # al subir el multiplicador: (duración ms, cuánto crece)
+
 ESPERA_MS = (1500, 3500)   # Ramón espera entre 1.5 y 3.5 s al empezar cada turno
 
 # Frases de Ramón tras resolver el turno, según las vidas que pierde el jugador (0, 1 o 2)
@@ -75,12 +83,11 @@ TEXTO_CUADRO = (60, 40, 25)   # marrón oscuro para escribir dentro del cuadro s
 CUADRO_POS = (40, 875)        # cuadro de diálogo (assets/interfaz/cuadro_texto.png, 1840x190)
 
 
-def fuente(tam):
-    """Fuente "Pokemon Classic" si está en assets/fuentes/; si no, la de Pygame por defecto."""
-    carpeta = os.path.join(A, "fuentes")
-    ttf = [f for f in os.listdir(carpeta) if f.lower().endswith((".ttf", ".otf"))] if os.path.isdir(carpeta) else []
-    if ttf:
-        return pygame.font.Font(os.path.join(carpeta, ttf[0]), tam)
+def fuente(tam, nombre=F_DIALOGO):
+    """Fuente de assets/fuentes/ por nombre de archivo; si no está, la de Pygame por defecto."""
+    ruta = os.path.join(A, "fuentes", nombre)
+    if os.path.isfile(ruta):
+        return pygame.font.Font(ruta, tam)
     return pygame.font.SysFont(None, round(tam * 1.4))
 
 
@@ -130,6 +137,64 @@ def texto(pantalla, fuente, msg, pos, color=BLANCO):
     """Texto con sombra para que se lea sobre el fondo."""
     pantalla.blit(fuente.render(msg, True, (0, 0, 0)), (pos[0] + 2, pos[1] + 2))
     pantalla.blit(fuente.render(msg, True, color), pos)
+
+
+def texto_borde(f, msg, color, grosor=3):
+    """Texto pixel (sin suavizado) con contorno negro alrededor, estilo recreativa."""
+    base, negro = f.render(msg, False, color), f.render(msg, False, (0, 0, 0))
+    sup = pygame.Surface((base.get_width() + 2 * grosor, base.get_height() + 2 * grosor), pygame.SRCALPHA)
+    for dx in (-grosor, 0, grosor):
+        for dy in (-grosor, 0, grosor):
+            sup.blit(negro, (grosor + dx, grosor + dy))
+    sup.blit(base, (grosor, grosor))
+    return sup
+
+
+def crecer(ms, efecto):
+    """Escala de un 'pop': 1 -> 1+extra -> 1 en 'dur' ms (ms = tiempo desde que empezó)."""
+    dur, extra = efecto
+    return 1 + extra * math.sin(math.pi * ms / dur) if 0 <= ms < dur else 1
+
+
+def poner(pantalla, sup, pos, escala=1):
+    """Dibuja sup con su esquina izquierda-centro en pos, escalado sin suavizar (para que siga pixelado)."""
+    if escala != 1:
+        sup = pygame.transform.scale(sup, (round(sup.get_width() * escala), round(sup.get_height() * escala)))
+    pantalla.blit(sup, (pos[0], pos[1] - sup.get_height() // 2))
+    return sup.get_width()
+
+
+class Marcador:
+    """Puntos que suben poco a poco con 'pop' y multiplicador dorado con latido al subir."""
+
+    def __init__(self):
+        self.desde = self.objetivo = 0
+        self.t_puntos = self.t_mult = -10 ** 6
+        self.mult = 1
+
+    def dibujar(self, pantalla, partida, f_num, f_etq):
+        ahora = pygame.time.get_ticks()
+        if partida.puntos != self.objetivo:                      # puntos nuevos: empezar a contar
+            self.desde, self.objetivo, self.t_puntos = self.mostrados(ahora), partida.puntos, ahora
+        mult = juego.multiplicador(partida.racha)
+        if mult > self.mult:                                     # sube el multiplicador: latido
+            self.t_mult = ahora
+        self.mult = mult
+
+        # PUNTOS
+        poner(pantalla, texto_borde(f_etq, "PUNTOS", BLANCO), (40, 112))
+        poner(pantalla, texto_borde(f_num, f"{round(self.mostrados(ahora)):06d}", BLANCO),
+              (40, 150), crecer(ahora - self.t_puntos, POP))
+        # RACHA (+ multiplicador si lo hay)
+        poner(pantalla, texto_borde(f_etq, "RACHA", BLANCO), (330, 112))
+        ancho = poner(pantalla, texto_borde(f_num, str(partida.racha), BLANCO), (330, 150))
+        if mult > 1:
+            poner(pantalla, texto_borde(f_num, f"x{mult:g}", DORADO), (330 + ancho + 20, 150),
+                  crecer(ahora - self.t_mult, LATIDO))
+
+    def mostrados(self, ahora):
+        u = min(1, (ahora - self.t_puntos) / CONTAR_MS)
+        return self.desde + (self.objetivo - self.desde) * u
 
 
 class Partida:
@@ -195,6 +260,7 @@ def main():
     cuadro = pygame.image.load(f"{A}/interfaz/cuadro_texto.png").convert_alpha()
     corazon = {n: pygame.image.load(f"{A}/interfaz/corazon_{n}.png").convert_alpha() for n in ("lleno", "medio", "vacio")}
     f_dialogo = fuente(32)
+    f_num, f_etq = fuente(32, F_NUMEROS), fuente(24, F_ETIQUETAS)
     f_grande, f_normal, f_peq = pygame.font.SysFont(None, 56), pygame.font.SysFont(None, 44), pygame.font.SysFont(None, 34)
 
     partida = None      # None = pantalla inicial
@@ -207,10 +273,10 @@ def main():
                 continue
             elif partida is None:
                 if e.key == pygame.K_SPACE:
-                    partida = Partida()
+                    partida, marcador = Partida(), Marcador()
             elif partida.terminada:
                 if e.key == pygame.K_r:
-                    partida = Partida()
+                    partida, marcador = Partida(), Marcador()
             elif e.key in TECLAS_ELEMENTO:
                 partida.elegir(elemento=TECLAS_ELEMENTO[e.key])
             elif e.key in TECLAS_ACCION:
@@ -247,9 +313,7 @@ def main():
             resto = partida.vidas - 2 * i
             pantalla.blit(corazon["lleno" if resto >= 2 else "medio" if resto == 1 else "vacio"], (40 + i * 75, 25))
         # Puntos y racha (el multiplicador solo cuando lo hay)
-        mult = juego.multiplicador(partida.racha)
-        texto(pantalla, f_normal, f"Puntos: {partida.puntos:g}   Racha: {partida.racha}"
-              + (f"  (x{mult:g})" if mult > 1 else ""), (40, 100))
+        marcador.dibujar(pantalla, partida, f_num, f_etq)
 
         r = partida.resultado
         if partida.terminada:
@@ -259,8 +323,8 @@ def main():
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
         elif r is None:
             dialogo(pantalla, cuadro, f_dialogo, [f"Ramón juega {elem_m} + {acc_m}."])
-            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 150))
-            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 185))
+            texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 195))
+            texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 230))
         else:
             dialogo(pantalla, cuadro, f_dialogo, [f"Ramón: {r['frase']}"], flecha=True)
 
