@@ -2,7 +2,7 @@
 
 Paso actual: partida completa con teclado (la visión llegará después).
 - Pantalla inicial: Ramón en la pose de espera 1 + "Pulsa ESPACIO para jugar".
-- Cada turno: Ramón empieza en una pose de espera al azar (1, 2 o 3) durante ESPERA_MS
+- Cada turno: Ramón empieza en una pose de espera al azar (1, 2 o 3) durante un tiempo al azar (ESPERA_MS)
   y después saca la carta y hace el gesto (pose de acción: gesto + carta + dedos).
   Mientras espera, las teclas del jugador no cuentan.
 - El jugador responde, en cualquier orden:
@@ -39,7 +39,17 @@ TECLAS_ELEMENTO = {pygame.K_1: "Volcán", pygame.K_2: "Marea", pygame.K_3: "Vend
 TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Curarse",
                  pygame.K_h: "Huir", pygame.K_g: "Cargar"}
 
-ESPERA_MS = 2000   # tiempo que Ramón pasa en espera al empezar cada turno
+ESPERA_MS = (1500, 3500)   # Ramón espera entre 1.5 y 3.5 s al empezar cada turno
+
+# Frases de Ramón tras resolver el turno, según las vidas que pierde el jugador (0, 1 o 2)
+FRASES = {
+    0: ["Vaya vaya...", "Sabes jugar", "No dejaré que nadie me gane a este juego",
+        "¿Dónde has aprendido a jugar?", "Buena elección"],
+    1: ["Sigue intentándolo", "Jamás me ganarás", "Has fallado una", "Casi... fallaste 1",
+        "Te ha faltado la mitad"],
+    2: ["¿Has bebido...?", "Has fallado las 2", "Fallas todo", "No has acertado ni una...",
+        "¿Sabes jugar?"],
+}
 
 BLANCO, VERDE, ROJO, AMARILLO = (255, 255, 255), (120, 230, 120), (240, 100, 100), (250, 220, 120)
 
@@ -53,6 +63,28 @@ def cargar(ruta, tam):
     """Carga un PNG y lo escala al tamaño de pantalla."""
     img = pygame.image.load(ruta).convert_alpha()
     return pygame.transform.smoothscale(img, tam)
+
+
+def bocadillo(pantalla, fuente, msg):
+    """Bocadillo de diálogo de Ramón, a la derecha de su cabeza (parte la frase en líneas)."""
+    lineas, actual = [], ""
+    for palabra in msg.split():
+        prueba = (actual + " " + palabra).strip()
+        if fuente.size(prueba)[0] > 520 and actual:
+            lineas.append(actual)
+            actual = palabra
+        else:
+            actual = prueba
+    lineas.append(actual)
+    alto_linea = fuente.get_linesize()
+    ancho = max(fuente.size(l)[0] for l in lineas)
+    caja = pygame.Rect(1270, 230, ancho + 50, alto_linea * len(lineas) + 30)
+    pico = [(caja.left + 10, caja.bottom - 25), (caja.left - 40, caja.bottom + 10), (caja.left + 35, caja.bottom - 5)]
+    pygame.draw.polygon(pantalla, BLANCO, pico)
+    pygame.draw.rect(pantalla, BLANCO, caja, border_radius=18)
+    pygame.draw.rect(pantalla, (40, 30, 20), caja, 3, border_radius=18)
+    for i, l in enumerate(lineas):
+        pantalla.blit(fuente.render(l, True, (30, 20, 10)), (caja.x + 25, caja.y + 15 + i * alto_linea))
 
 
 def texto(pantalla, fuente, msg, pos, color=BLANCO):
@@ -71,13 +103,14 @@ class Partida:
         self.maquina = juego.turno_maquina(self.maquina)   # (elemento, acción), sin repetir la anterior
         self.pose_espera = random.choice(list(Y_ESPERA))   # pose con la que empieza el turno
         self.inicio = pygame.time.get_ticks()              # para saber cuándo saca la carta
+        self.espera_ms = random.randint(*ESPERA_MS)        # cuánto tarda en sacarla este turno
         self.elemento = self.accion = None                 # respuesta del jugador
         self.resultado = None                              # se rellena al resolver
 
     @property
     def esperando(self):
         """True durante los primeros ESPERA_MS del turno (Ramón aún no ha jugado)."""
-        return pygame.time.get_ticks() - self.inicio < ESPERA_MS
+        return pygame.time.get_ticks() - self.inicio < self.espera_ms
 
     def elegir(self, elemento=None, accion=None):
         if self.resultado or self.esperando:
@@ -98,6 +131,7 @@ class Partida:
             "ok_elem": self.elemento in juego.ELEMENTOS[self.maquina[0]],
             "ok_acc": self.accion in juego.ACCIONES[self.maquina[1]],
             "ganados": ganados, "mult": mult, "perdidas": perdidas,
+            "frase": random.choice(FRASES[perdidas]),
         }
 
     @property
@@ -187,6 +221,7 @@ def main():
                 texto(pantalla, f_grande, acc, (x0, 930), VERDE if r["ok_acc"] else ROJO)
                 res = f"+{r['ganados']:g} puntos (x{r['mult']:g})" if r["ganados"] else f"-{r['perdidas']} vida(s)"
                 texto(pantalla, f_normal, f"{res}      ESPACIO = siguiente turno", (40, 1010))
+                bocadillo(pantalla, f_normal, r["frase"])
 
         pygame.display.flip()
         reloj.tick(60)
