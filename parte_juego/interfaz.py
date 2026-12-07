@@ -14,7 +14,6 @@ Paso actual: partida completa con teclado (la visión llegará después).
 Los valores de posición vienen de la sesión gráfica (CLAUDE.md, "Parte gráfica"):
 están medidos sobre el fondo original de 1672x941 y aquí se escalan a la pantalla.
 """
-import math
 import os
 import random
 import pygame
@@ -43,12 +42,8 @@ TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Cura
 # Animaciones (por código, sin frames nuevos)
 SALTO = [(220, 24), (120, 6)]   # saltito al sacar la carta: (duración ms, altura px) = salto + rebote pequeño
 LETRAS_POR_SEG = 40             # velocidad del texto tipo máquina de escribir
+MENEO = [(-2, 45), (2, 45), (-1, 45), (1, 45)]   # al entrar en pose de espera: (px en x, ms); [] = sin meneo
 
-# --- PRUEBA: respiración en las poses de espera. Para quitarla: RESPIRAR = False ---
-RESPIRAR = True
-RESPIRA_PX = 2                  # cuánto se estira hacia arriba (px) al coger aire
-RESPIRA_MS = 2500               # duración de un ciclo de respiración
-FILA_MESA = 748                 # borde de la mesa en el fondo original (los codos no se mueven)
 
 ESPERA_MS = (1500, 3500)   # Ramón espera entre 1.5 y 3.5 s al empezar cada turno
 
@@ -99,28 +94,13 @@ def desplazamiento_salto(ms):
     return 0
 
 
-def frames_respiracion(img, fila_ancla):
-    """Versiones de img estiradas 0..RESPIRA_PX px hacia arriba; lo que está por debajo de
-    fila_ancla (brazos sobre la mesa) no se mueve."""
-    w, h = img.get_size()
-    arriba, abajo = img.subsurface((0, 0, w, fila_ancla)), img.subsurface((0, fila_ancla, w, h - fila_ancla))
-    frames = []
-    for k in range(RESPIRA_PX + 1):
-        s = pygame.Surface((w, h + k), pygame.SRCALPHA)
-        s.blit(pygame.transform.smoothscale(arriba, (w, fila_ancla + k)), (0, 0))
-        s.blit(abajo, (0, fila_ancla + k))
-        frames.append(s)
-    return frames
-
-
-def dibujar_espera(pantalla, frames, x, y):
-    """Dibuja una pose de espera; con RESPIRAR, alterna los frames en un ciclo suave."""
-    if not RESPIRAR:
-        pantalla.blit(frames[0], (x, y))
-        return
-    fase = (pygame.time.get_ticks() % RESPIRA_MS) / RESPIRA_MS
-    k = round(RESPIRA_PX * (1 - math.cos(2 * math.pi * fase)) / 2)   # 0 -> max -> 0
-    pantalla.blit(frames[k], (x, y - k))
+def desplazamiento_meneo(ms):
+    """Pequeño movimiento izquierda-derecha (px en x) ms milisegundos después de cambiar de pose de espera."""
+    for dx, dur in MENEO:
+        if ms < dur:
+            return dx
+        ms -= dur
+    return 0
 
 
 _texto_actual = {"lineas": None, "inicio": 0}
@@ -192,6 +172,7 @@ class Partida:
             "ganados": ganados, "mult": mult, "perdidas": perdidas,
             "frase": random.choice(FRASES[perdidas]),
             "pose": random.choice(list(Y_ESPERA)),   # pose de espera mientras habla
+            "t": pygame.time.get_ticks(),             # cuándo empezó a hablar (para el meneo)
         }
 
     @property
@@ -208,8 +189,6 @@ def main():
     fondo = cargar(f"{A}/fondo/fondo_prueba3.png", (ANCHO, round(941 * ESC)))
     tam = (round(TAM_RAMON[0] * ESC), round(TAM_RAMON[1] * ESC))
     espera = {n: cargar(f"{A}/personaje/espera/{f}.png", tam) for n, f in ARCHIVO_ESPERA.items()}
-    espera = {n: frames_respiracion(img, round(FILA_MESA * ESC) - round(Y_ESPERA[n] * ESC))
-              for n, img in espera.items()}     # cada pose de espera = lista de frames de respiración
     gestos = {g: cargar(f"{A}/personaje/accion/ramon_gesto_{archivo(g)}_limpio.png", tam) for g in Y_ACCION}
     cartas = {c: cargar(f"{A}/capas/capa_carta_{archivo(c)}.png", tam) for c in juego.ELEMENTOS}
     dedos = cargar(f"{A}/capas/capa_dedos.png", tam)
@@ -242,16 +221,18 @@ def main():
         pantalla.blit(fondo, (0, 0))
         x = round(X_RAMON * ESC)
         if partida is None:                                   # pantalla inicial
-            dibujar_espera(pantalla, espera[1], x, round(Y_ESPERA[1] * ESC))
+            pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
             dialogo(pantalla, cuadro, f_dialogo, ["Pulsa ESPACIO para jugar"], flecha=True)
             pygame.display.flip()
             reloj.tick(60)
             continue
         if partida.terminada:
-            dibujar_espera(pantalla, espera[1], x, round(Y_ESPERA[1] * ESC))
+            pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
         elif partida.esperando or partida.resultado:     # piensa o habla: pose de espera
             p = partida.resultado["pose"] if partida.resultado else partida.pose_espera
-            dibujar_espera(pantalla, espera[p], x, round(Y_ESPERA[p] * ESC))
+            desde = partida.resultado["t"] if partida.resultado else partida.inicio
+            dx = desplazamiento_meneo(pygame.time.get_ticks() - desde)
+            pantalla.blit(espera[p], (x + dx, round(Y_ESPERA[p] * ESC)))
         else:                                            # juega: pose de acción
             elem_m, acc_m = partida.maquina
             y = round(Y_ACCION[acc_m] * ESC)
