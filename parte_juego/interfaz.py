@@ -322,7 +322,7 @@ def main():
         elif partida.esperando:
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
         elif r is None:
-            dialogo(pantalla, cuadro, f_dialogo, [f"Ramón juega {elem_m} + {acc_m}."])
+            dialogo(pantalla, cuadro, f_dialogo, ["Ramón juega {} + {}.".format(*partida.maquina)])
             texto(pantalla, f_peq, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo", (40, 195))
             texto(pantalla, f_peq, "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 230))
         else:
