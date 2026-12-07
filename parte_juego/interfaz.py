@@ -1,7 +1,10 @@
 """Interfaz Pygame del juego (en construcción).
 
 Paso actual: partida completa con teclado (la visión llegará después).
-- Ramón juega elemento + acción al azar (pose de acción: gesto + carta + dedos).
+- Pantalla inicial: Ramón en la pose de espera 1 + "Pulsa ESPACIO para jugar".
+- Cada turno: Ramón empieza en una pose de espera al azar (1, 2 o 3) durante ESPERA_MS
+  y después saca la carta y hace el gesto (pose de acción: gesto + carta + dedos).
+  Mientras espera, las teclas del jugador no cuentan.
 - El jugador responde, en cualquier orden:
     elemento: 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo
     acción:   A Atacar · D Defender · C Curarse · H Huir · G Cargar
@@ -36,6 +39,8 @@ TECLAS_ELEMENTO = {pygame.K_1: "Volcán", pygame.K_2: "Marea", pygame.K_3: "Vend
 TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Curarse",
                  pygame.K_h: "Huir", pygame.K_g: "Cargar"}
 
+ESPERA_MS = 2000   # tiempo que Ramón pasa en espera al empezar cada turno
+
 BLANCO, VERDE, ROJO, AMARILLO = (255, 255, 255), (120, 230, 120), (240, 100, 100), (250, 220, 120)
 
 
@@ -64,11 +69,18 @@ class Partida:
 
     def nuevo_turno(self):
         self.maquina = juego.turno_maquina(self.maquina)   # (elemento, acción), sin repetir la anterior
+        self.pose_espera = random.choice(list(Y_ESPERA))   # pose con la que empieza el turno
+        self.inicio = pygame.time.get_ticks()              # para saber cuándo saca la carta
         self.elemento = self.accion = None                 # respuesta del jugador
         self.resultado = None                              # se rellena al resolver
 
+    @property
+    def esperando(self):
+        """True durante los primeros ESPERA_MS del turno (Ramón aún no ha jugado)."""
+        return pygame.time.get_ticks() - self.inicio < ESPERA_MS
+
     def elegir(self, elemento=None, accion=None):
-        if self.resultado:
+        if self.resultado or self.esperando:
             return
         self.elemento = elemento or self.elemento
         self.accion = accion or self.accion
@@ -107,8 +119,7 @@ def main():
     dedos = cargar(f"{A}/capas/capa_dedos.png", tam)
     f_grande, f_normal = pygame.font.SysFont(None, 64), pygame.font.SysFont(None, 44)
 
-    partida = Partida()
-    pose_espera = 1
+    partida = None      # None = pantalla inicial
     seguir = True
     while seguir:
         for e in pygame.event.get():
@@ -116,6 +127,9 @@ def main():
                 seguir = False
             elif e.type != pygame.KEYDOWN:
                 continue
+            elif partida is None:
+                if e.key == pygame.K_SPACE:
+                    partida = Partida()
             elif partida.terminada:
                 if e.key == pygame.K_r:
                     partida = Partida()
@@ -129,8 +143,17 @@ def main():
         # --- Dibujo: fondo -> Ramón -> textos ---
         pantalla.blit(fondo, (0, 0))
         x = round(X_RAMON * ESC)
+        if partida is None:                                   # pantalla inicial
+            pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
+            texto(pantalla, f_grande, "Pulsa ESPACIO para jugar", (660, 960), AMARILLO)
+            pygame.display.flip()
+            reloj.tick(60)
+            continue
         if partida.terminada:
-            pantalla.blit(espera[pose_espera], (x, round(Y_ESPERA[pose_espera] * ESC)))
+            pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
+        elif partida.esperando:
+            p = partida.pose_espera
+            pantalla.blit(espera[p], (x, round(Y_ESPERA[p] * ESC)))
         else:
             elem_m, acc_m = partida.maquina
             y = round(Y_ACCION[acc_m] * ESC)
@@ -144,6 +167,8 @@ def main():
         if partida.terminada:
             texto(pantalla, f_grande, f"Fin de la partida - Puntos: {partida.puntos:g}", (560, 940), AMARILLO)
             texto(pantalla, f_normal, "R = nueva partida   ESC = salir", (720, 1010))
+        elif partida.esperando:
+            texto(pantalla, f_grande, "Ramón está pensando...", (40, 930))
         else:
             texto(pantalla, f_normal, f"Ramón juega: {elem_m} + {acc_m}", (40, 80), AMARILLO)
             r = partida.resultado
