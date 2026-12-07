@@ -1,7 +1,12 @@
 """Interfaz Pygame del juego (en construcción).
 
-Paso actual: fondo + Ramón en espera (3 poses) o en acción (gesto + carta + dedos).
-Teclas: 1, 2, 3 = pose de espera · ESPACIO = Ramón juega gesto y carta al azar · ESC = salir.
+Paso actual: partida completa con teclado (la visión llegará después).
+- Ramón juega elemento + acción al azar (pose de acción: gesto + carta + dedos).
+- El jugador responde, en cualquier orden:
+    elemento: 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo
+    acción:   A Atacar · D Defender · C Curarse · H Huir · G Cargar
+- Con las dos partes elegidas se resuelve el turno (reglas de juego.py).
+- ESPACIO = siguiente turno · R = nueva partida (al acabar) · ESC = salir.
 
 Los valores de posición vienen de la sesión gráfica (CLAUDE.md, "Parte gráfica"):
 están medidos sobre el fondo original de 1672x941 y aquí se escalan a la pantalla.
@@ -9,6 +14,8 @@ están medidos sobre el fondo original de 1672x941 y aquí se escalan a la panta
 import os
 import random
 import pygame
+
+import juego  # reglas: ELEMENTOS, ACCIONES, resolver, multiplicador, turno_maquina...
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 A = os.path.join(RAIZ, "parte_grafica", "assets")
@@ -21,14 +28,69 @@ TAM_RAMON = (592, 813)
 X_RAMON = 540
 Y_ESPERA = {1: -26, 2: -23, 3: -26}
 ARCHIVO_ESPERA = {1: "ramon_sentado_limpio", 2: "ramon_sentado2_limpio", 3: "ramon_sentado3_limpio"}
-Y_ACCION = {"atacar": -20, "defender": -19, "curarse": -17, "huir": -14, "cargar": -5}
-CARTAS = ["volcan", "marea", "vendaval", "rayo", "hongo"]
+Y_ACCION = {"Atacar": -20, "Defender": -19, "Curarse": -17, "Huir": -14, "Cargar": -5}
+
+# Teclas del jugador (provisionales hasta tener la visión)
+TECLAS_ELEMENTO = {pygame.K_1: "Volcán", pygame.K_2: "Marea", pygame.K_3: "Vendaval",
+                   pygame.K_4: "Rayo", pygame.K_5: "Hongo"}
+TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Curarse",
+                 pygame.K_h: "Huir", pygame.K_g: "Cargar"}
+
+BLANCO, VERDE, ROJO, AMARILLO = (255, 255, 255), (120, 230, 120), (240, 100, 100), (250, 220, 120)
+
+
+def archivo(nombre):
+    """'Volcán' -> 'volcan' (nombre usado en los archivos de imagen)."""
+    return nombre.lower().replace("á", "a")
 
 
 def cargar(ruta, tam):
     """Carga un PNG y lo escala al tamaño de pantalla."""
     img = pygame.image.load(ruta).convert_alpha()
     return pygame.transform.smoothscale(img, tam)
+
+
+def texto(pantalla, fuente, msg, pos, color=BLANCO):
+    """Texto con sombra para que se lea sobre el fondo."""
+    pantalla.blit(fuente.render(msg, True, (0, 0, 0)), (pos[0] + 2, pos[1] + 2))
+    pantalla.blit(fuente.render(msg, True, color), pos)
+
+
+class Partida:
+    def __init__(self):
+        self.vidas, self.puntos, self.racha = juego.VIDAS_INICIALES, 0, 0
+        self.maquina = None
+        self.nuevo_turno()
+
+    def nuevo_turno(self):
+        self.maquina = juego.turno_maquina(self.maquina)   # (elemento, acción), sin repetir la anterior
+        self.elemento = self.accion = None                 # respuesta del jugador
+        self.resultado = None                              # se rellena al resolver
+
+    def elegir(self, elemento=None, accion=None):
+        if self.resultado:
+            return
+        self.elemento = elemento or self.elemento
+        self.accion = accion or self.accion
+        if self.elemento and self.accion:
+            self.resolver()
+
+    def resolver(self):
+        pts, perdidas, perfecto = juego.resolver((self.elemento, self.accion), self.maquina)
+        mult = juego.multiplicador(self.racha)     # efecto retrasado 1 turno (ver juego.py)
+        self.racha = self.racha + 1 if perfecto else 0
+        ganados = pts * mult
+        self.puntos += ganados
+        self.vidas -= perdidas
+        self.resultado = {
+            "ok_elem": self.elemento in juego.ELEMENTOS[self.maquina[0]],
+            "ok_acc": self.accion in juego.ACCIONES[self.maquina[1]],
+            "ganados": ganados, "mult": mult, "perdidas": perdidas,
+        }
+
+    @property
+    def terminada(self):
+        return self.vidas <= 0
 
 
 def main():
@@ -40,35 +102,66 @@ def main():
     fondo = cargar(f"{A}/fondo/fondo_prueba3.png", (ANCHO, round(941 * ESC)))
     tam = (round(TAM_RAMON[0] * ESC), round(TAM_RAMON[1] * ESC))
     espera = {n: cargar(f"{A}/personaje/espera/{f}.png", tam) for n, f in ARCHIVO_ESPERA.items()}
-    gestos = {g: cargar(f"{A}/personaje/accion/ramon_gesto_{g}_limpio.png", tam) for g in Y_ACCION}
-    cartas = {c: cargar(f"{A}/capas/capa_carta_{c}.png", tam) for c in CARTAS}
+    gestos = {g: cargar(f"{A}/personaje/accion/ramon_gesto_{archivo(g)}_limpio.png", tam) for g in Y_ACCION}
+    cartas = {c: cargar(f"{A}/capas/capa_carta_{archivo(c)}.png", tam) for c in juego.ELEMENTOS}
     dedos = cargar(f"{A}/capas/capa_dedos.png", tam)
-    fuente = pygame.font.SysFont(None, 48)
+    f_grande, f_normal = pygame.font.SysFont(None, 64), pygame.font.SysFont(None, 44)
 
-    pose = 1            # pose de espera
-    jugada = None       # (gesto, carta) si Ramón está en acción; None si está esperando
+    partida = Partida()
+    pose_espera = 1
     seguir = True
     while seguir:
         for e in pygame.event.get():
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
                 seguir = False
-            elif e.type == pygame.KEYDOWN and e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
-                pose = {pygame.K_1: 1, pygame.K_2: 2, pygame.K_3: 3}[e.key]
-                jugada = None
-            elif e.type == pygame.KEYDOWN and e.key == pygame.K_SPACE:
-                jugada = (random.choice(list(Y_ACCION)), random.choice(CARTAS))
+            elif e.type != pygame.KEYDOWN:
+                continue
+            elif partida.terminada:
+                if e.key == pygame.K_r:
+                    partida = Partida()
+            elif e.key in TECLAS_ELEMENTO:
+                partida.elegir(elemento=TECLAS_ELEMENTO[e.key])
+            elif e.key in TECLAS_ACCION:
+                partida.elegir(accion=TECLAS_ACCION[e.key])
+            elif e.key == pygame.K_SPACE and partida.resultado:
+                partida.nuevo_turno()
 
-        # Orden de dibujo: fondo -> Ramón
+        # --- Dibujo: fondo -> Ramón -> textos ---
         pantalla.blit(fondo, (0, 0))
         x = round(X_RAMON * ESC)
-        if jugada is None:
-            pantalla.blit(espera[pose], (x, round(Y_ESPERA[pose] * ESC)))
+        if partida.terminada:
+            pantalla.blit(espera[pose_espera], (x, round(Y_ESPERA[pose_espera] * ESC)))
         else:
-            gesto, carta = jugada
-            y = round(Y_ACCION[gesto] * ESC)
-            for capa in (gestos[gesto], cartas[carta], dedos):   # gesto -> carta -> dedos
+            elem_m, acc_m = partida.maquina
+            y = round(Y_ACCION[acc_m] * ESC)
+            for capa in (gestos[acc_m], cartas[elem_m], dedos):   # gesto -> carta -> dedos
                 pantalla.blit(capa, (x, y))
-            pantalla.blit(fuente.render(f"{gesto} + {carta}", True, (255, 255, 255)), (40, 40))
+
+        # Marcador (provisional, el paso 6 lo hará bonito)
+        texto(pantalla, f_normal, f"Vidas: {partida.vidas}   Puntos: {partida.puntos:g}   "
+              f"Racha: {partida.racha} (x{juego.multiplicador(partida.racha):g})", (40, 30))
+
+        if partida.terminada:
+            texto(pantalla, f_grande, f"Fin de la partida - Puntos: {partida.puntos:g}", (560, 940), AMARILLO)
+            texto(pantalla, f_normal, "R = nueva partida   ESC = salir", (720, 1010))
+        else:
+            texto(pantalla, f_normal, f"Ramón juega: {elem_m} + {acc_m}", (40, 80), AMARILLO)
+            r = partida.resultado
+            elem = partida.elemento or "?"
+            acc = partida.accion or "?"
+            if r is None:
+                texto(pantalla, f_grande, f"Tu jugada: {elem} + {acc}", (40, 930))
+                texto(pantalla, f_normal, "Elemento: 1 Volcán  2 Marea  3 Vendaval  4 Rayo  5 Hongo     "
+                      "Acción: A Atacar  D Defender  C Curarse  H Huir  G Cargar", (40, 1010))
+            else:
+                texto(pantalla, f_grande, f"Tu jugada: ", (40, 930))
+                x0 = 40 + f_grande.size("Tu jugada: ")[0]
+                texto(pantalla, f_grande, elem, (x0, 930), VERDE if r["ok_elem"] else ROJO)
+                x0 += f_grande.size(elem + " + ")[0]
+                texto(pantalla, f_grande, "+", (x0 - f_grande.size("+ ")[0], 930))
+                texto(pantalla, f_grande, acc, (x0, 930), VERDE if r["ok_acc"] else ROJO)
+                res = f"+{r['ganados']:g} puntos (x{r['mult']:g})" if r["ganados"] else f"-{r['perdidas']} vida(s)"
+                texto(pantalla, f_normal, f"{res}      ESPACIO = siguiente turno", (40, 1010))
 
         pygame.display.flip()
         reloj.tick(60)

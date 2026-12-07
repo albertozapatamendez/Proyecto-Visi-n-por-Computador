@@ -161,6 +161,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Webcam visible en pantalla en una ventanita.
 - Puntuación (ya actualizada en el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 3, ×2 a los 6, ×2.5 a los 9 (+0.5 cada 3); fallar una parte reinicia la racha. El multiplicador se aplica un turno después de alcanzar el escalón (a los 3 aciertos seguidos, el 4.º turno ya da ×1.5).
 - Primer borrador del juego por terminal en `parte_juego/juego.py` (teclas: elementos v/m/e/r/h, acciones a/d/c/h/g).
+- Juego en Pygame: `parte_juego/interfaz.py` (ejecutar `python parte_juego/interfaz.py`). Teclas provisionales hasta tener visión: elementos 1–5 (porque 'h' chocaba entre Hongo y Huir), acciones A/D/C/H/G.
 - MediaPipe permitido y decidido.
 - Programar en Windows.
 - Base de datos de gestos con imágenes propias.
@@ -180,7 +181,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | 🟡 (poses de espera, pose de acción por capas, cartas y composición con el fondo hechas) |
-| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (lógica en terminal hecha, sin probar) |
+| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa con teclado en Pygame; falta interfaz bonita, ventanita webcam y animaciones) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ⬜ |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ⬜ |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ |
@@ -195,3 +196,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 3 (gráficos): cartas pasadas a estilo pixel art con IA y sin fondo; pose de acción completa (5 gestos generados con IA, alineados por código) con capas de carta (pixeladas ×3) y de dedos; scripts en `parte_grafica/herramientas/`. Detalle en "Parte gráfica".
 - Sesión 4 (entorno): Python 3.12 + venv `.venv` + `requirements.txt` en Windows; repo clonado con VS Code (Git integrado, botón Sincronizar). `prueba_entorno.py` (Pygame + webcam) funciona. En PowerShell hizo falta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` para activar el venv.
 - Sesión 4 (interfaz): `parte_juego/interfaz.py` empezado: ventana 1920×1080 (`pygame.SCALED`) con fondo y Ramón en las 3 poses de espera (teclas 1/2/3) y en acción con gesto + carta al azar (ESPACIO). Valores de la parte gráfica escalados ×1920/1672.
+- Sesión 4 (turnos): `interfaz.py` ya es una partida completa con teclado usando las reglas de `juego.py` (se importa): Ramón juega al azar en pose de acción; el jugador responde en cualquier orden (elementos 1–5: Volcán, Marea, Vendaval, Rayo, Hongo; acciones A/D/C/H/G); se colorea acierto/fallo, se aplican puntos, vidas y racha; ESPACIO = siguiente turno; al llegar a 0 vidas, Ramón en espera + "Fin de la partida" y R = nueva partida. Marcador en texto provisional (paso 6 = interfaz bonita).
