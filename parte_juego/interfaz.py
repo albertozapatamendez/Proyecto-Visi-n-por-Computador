@@ -58,11 +58,11 @@ PAUSA_JUGADA = 1000        # ms que se queda "Has jugado X + Y." (ya escrito) an
 
 # Frases de Ramón tras resolver el turno, según las vidas que pierde el jugador (0, 1 o 2)
 FRASES = {
-    0: ["Vaya vaya...", "Sabes jugar", "No dejaré que nadie me gane a este juego",
-        "¿Dónde has aprendido a jugar?", "Buena elección"],
-    1: ["Sigue intentándolo", "Jamás me ganarás", "Has fallado una", "Casi... fallaste 1",
-        "Te ha faltado la mitad"],
-    2: ["¿Has bebido...?", "Has fallado las 2", "Fallas todo", "No has acertado ni una...",
+    0: ["Vaya vaya...", "Sabes jugar...", "No dejaré que nadie me gane a este juego...",
+        "¿¿Dónde has aprendido a jugar??", "Buena elección..."],
+    1: ["Sigue intentándolo...", "Jamás me ganarás", "Has fallado una...", "Casi... fallaste 1",
+        "Te ha faltado la mitad..."],
+    2: ["¿Has bebido?", "Has fallado las 2...", "Fallas todo...", "No has acertado ni una...",
         "¿Sabes jugar?"],
 }
 
