@@ -17,12 +17,17 @@ están medidos sobre el fondo original de 1672x941 y aquí se escalan a la panta
 import math
 import os
 import random
+import sys
 import pygame
 
 import juego  # reglas: ELEMENTOS, ACCIONES, resolver, multiplicador, turno_maquina...
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 A = os.path.join(RAIZ, "parte_grafica", "assets")
+
+# Visión: detector de gestos por webcam (parte_vision/gestos.py)
+sys.path.insert(0, os.path.join(RAIZ, "parte_vision"))
+from gestos import DetectorGestos
 
 ANCHO, ALTO = 1920, 1080
 ESC = ANCHO / 1672                      # fondo original 1672x941 -> pantalla 1920x1080
@@ -166,6 +171,23 @@ def poner(pantalla, sup, pos, escala=1):
     return sup.get_width()
 
 
+CAM_TAM = (400, 300)                       # ventanita de la webcam (arriba a la derecha)
+CAM_POS = (ANCHO - 40 - CAM_TAM[0], 25)
+
+
+def dibujar_camara(pantalla, img, progreso, estado, f):
+    """Ventanita de la webcam + barra de 'detectando...' (se rellena al mantener el gesto ~1 s)."""
+    x, y = CAM_POS
+    if img is not None:
+        sup = pygame.image.frombuffer(img.tobytes(), (img.shape[1], img.shape[0]), "RGB")
+        pantalla.blit(pygame.transform.smoothscale(sup, CAM_TAM), (x, y))
+    pygame.draw.rect(pantalla, BLANCO, (x - 3, y - 3, CAM_TAM[0] + 6, CAM_TAM[1] + 6), 3)
+    yb = y + CAM_TAM[1] + 14
+    pygame.draw.rect(pantalla, BLANCO, (x, yb, CAM_TAM[0], 22), 3)
+    pygame.draw.rect(pantalla, VERDE if progreso >= 1 else DORADO, (x + 3, yb + 3, round((CAM_TAM[0] - 6) * progreso), 16))
+    texto(pantalla, f, estado, (x, yb + 32))
+
+
 class Marcador:
     """Puntos que suben poco a poco con 'pop' y multiplicador dorado con latido al subir."""
 
@@ -256,6 +278,7 @@ def main():
     pantalla = pygame.display.set_mode((ANCHO, ALTO), pygame.SCALED)  # se reescala si no cabe
     pygame.display.set_caption("Elementos y Acciones")
     reloj = pygame.time.Clock()
+    detector = DetectorGestos()   # abre la webcam y carga el modelo
 
     fondo = cargar(f"{A}/fondo/fondo_prueba3.png", (ANCHO, round(941 * ESC)))
     tam = (round(TAM_RAMON[0] * ESC), round(TAM_RAMON[1] * ESC))
@@ -290,12 +313,19 @@ def main():
             elif e.key == pygame.K_SPACE and partida.resultado:
                 partida.nuevo_turno()
 
+        # --- Visión: la webcam solo cuenta cuando es el turno del jugador ---
+        activo = partida is not None and not partida.terminada and not partida.esperando and partida.resultado is None
+        img, accion, progreso, estado = detector.actualizar(activo)
+        if accion:
+            partida.elegir(accion=accion)
+
         # --- Dibujo: fondo -> Ramón -> cuadro de diálogo -> textos ---
         pantalla.blit(fondo, (0, 0))
         x = round(X_RAMON * ESC)
         if partida is None:                                   # pantalla inicial
             pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
             dialogo(pantalla, cuadro, f_dialogo, ["Pulsa ESPACIO para jugar"], flecha=True)
+            dibujar_camara(pantalla, img, progreso, estado, f_peq)
             pygame.display.flip()
             reloj.tick(60)
             continue
@@ -349,9 +379,11 @@ def main():
                 pop = crecer(pygame.time.get_ticks() - r["t_res"], POP) if r else 1   # pop al ponerse verde/rojo
                 poner(pantalla, texto_borde(f_num, (valor or "?").upper(), col), (xx, 245), pop)
 
+        dibujar_camara(pantalla, img, progreso, estado, f_peq)
         pygame.display.flip()
         reloj.tick(60)
 
+    detector.cerrar()
     pygame.quit()
 
 
