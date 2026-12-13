@@ -31,7 +31,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 UMBRAL = 0.8        # si la confianza es menor, se considera "ninguno"
 ESTABILIDAD = 1.0   # segundos que hay que mantener el gesto
 
-# etiqueta del modelo -> acción del juego (nombres de juego.ACCIONES)
+# etiqueta del modelo -> acción del juego (nombres de reglas.ACCIONES)
 ACCION = {
     "puno": "Atacar",
     "palma": "Defender",

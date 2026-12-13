@@ -2,3 +2,8 @@ pygame
 opencv-python
 numpy
 pillow
+mediapipe
+joblib
+scikit-learn
+pandas
+matplotlib

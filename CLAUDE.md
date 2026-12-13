@@ -73,17 +73,18 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 
 **Estado (fin sesión 4):** apartado gráfico e interfaz **dados por terminados por ahora**. Las cartas físicas impresas para la visión ya las tiene Alberto.
 
-### Interfaz del juego (`parte_juego/interfaz.py`, sesión 4) — cómo está montada
+### Interfaz del juego (`parte_juego/juego.py`, antes `interfaz.py`; sesión 4) — cómo está montada
 - **Capas de dibujo:** fondo → Ramón (pose de espera o acción por capas) → cuadro de diálogo → HUD.
 - **Flujo de un turno:** Ramón piensa (pose de espera al azar, `ESPERA_MS` 1,5–3,5 s, meneo `MENEO`) → juega (pose de acción + saltito `SALTO`; cuadro: "Ramón juega X + Y.") → el jugador elige carta y gesto en cualquier orden → se resuelve: cuadro "Has jugado X + Y." (Ramón sigue en acción, `PAUSA_JUGADA`) → Ramón habla (otra pose de espera + meneo; frase de `FRASES` según vidas perdidas 0/1/2, editable por Alberto) → ESPACIO = turno siguiente.
 - **Cuadro de diálogo:** abajo, sepia estilo Pokémon (`assets/interfaz/cuadro_texto.png`), fuente Pokemon Classic 32, texto tipo máquina de escribir (`LETRAS_POR_SEG`), flecha ▼ al terminar.
 - **HUD arriba a la izquierda:** 3 corazones (2 vidas cada uno, se vacían de medio en medio; se sacuden al perder vida, `SACUDIDA`); PUNTOS (6 cifras, suben poco a poco `CONTAR_MS` + pop `POP`) y RACHA (+ multiplicador dorado con latido `LATIDO`, solo si > ×1); debajo TU CARTA / TU GESTO ("?" hasta elegir, verde/rojo + pop al resolver). Fuentes pixel OFL: números Press Start 2P (sin tildes), etiquetas Silkscreen; con contorno negro (`texto_borde`).
-- **Arriba a la derecha: libre, reservado para la ventanita de la webcam.**
+- **Arriba a la derecha: ventanita de la webcam + barra de "detectando..."** (hecha por Claudia, sesión 5).
 - **Ayuda de teclas (temporal):** abajo a la derecha; se quitará cuando funcione la visión.
 - Todos los tiempos y tamaños de efectos son constantes arriba del archivo.
 
 ### Pendientes del juego/interfaz
-- **Importante (parte D):** ventanita de la webcam arriba a la derecha + **barra de "detectando..."** que se rellena mientras se mantiene la carta/gesto (~1 s de estabilidad).
+- ~~Ventanita de la webcam + barra de "detectando..."~~: hecha para gestos. Falta la carta.
+- Pantalla completa: en el PC de una amiga (Lubuntu/Linux) el juego sale en modo ventana.
 - Quitar la ayuda de teclas cuando haya visión.
 - Alberto quizá cambie frases de `FRASES`.
 - Sonidos (clic de texto, acierto, perder vida, música): Alberto se lo apunta.
@@ -103,9 +104,18 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   | Cargar | Índice arriba |
   - Posibles confusiones a vigilar en la evaluación: puño ↔ pulgar arriba (solo cambia el pulgar) e índice arriba ↔ "te quiero" (comparten el índice estirado).
 - **Hardware:** webcam del portátil o el móvil como webcam (p. ej. apps tipo DroidCam/Iriun). Gráfica AMD Radeon (sin CUDA): si se entrena una red, hacerlo en CPU o con modelos ligeros.
+- **Gestos: hechos e integrados (sesión 5, subido por Claudia, PR #1).** Archivos en `parte_vision/`:
+  - `datos.py`: captura la base de datos con la webcam (pide persona y mano; 80 muestras en 20 s por gesto) y guarda los 21 puntos de MediaPipe en `dataset/puntos.csv` (columnas: gesto, persona, mano, foto, x0..z20).
+  - `dataset/puntos.csv`: ~5370 muestras, 3 personas (claudia, ramon, aure), 6 clases: puno, palma, pulgar, tequiero, indice y **ninguno** (lectura falsa).
+  - `entrenar.py`: normaliza los puntos (respecto a la muñeca y escala), entrena **SVM** (StandardScaler + SVC) con 80/20 estratificado y además prueba "dejar una persona fuera" (más realista); saca matriz de confusión. Genera `modelo_gestos.joblib`.
+  - `probar_modelo.py`: prueba el modelo en directo con la webcam.
+  - `gestos.py`: clase `DetectorGestos` que usa el juego. Cada fotograma: `img, accion, progreso, estado = detector.actualizar(activo)`. `UMBRAL` = 0.8 de confianza (si no, "ninguno"), `ESTABILIDAD` = 1 s manteniendo el gesto. Al volver a ser tu turno hay que quitar el gesto antes de que cuente otro.
+  - `gesture_recognizer.task`: modelo de MediaPipe, solo se usa para sacar los 21 puntos.
+  - En el juego: ventanita de la webcam arriba a la derecha (`CAM_TAM` 400×300) + barra de "detectando..." (`dibujar_camara`). La webcam solo cuenta en el turno del jugador. Las teclas siguen funcionando (se dejan de momento).
+- **Cartas:** Rodrigo subió `parte_vision/ProyectoVision_ReconocimientoCARTAS_Vfinal.zip` (reconocimiento por SIFT con fotos de las 5 cartas). **Pendiente de revisar con Alberto; aún no integrado**: en el juego la carta se elige con las teclas 1–5.
 - **Pendientes de visión:**
   - Diseño de las cartas: hecho por Alberto (ver "Parte gráfica").
-  - Estabilidad: que solo cuente una detección si se mantiene ~1 s, mostrada con una barra de "detectando..." junto a la webcam (decidido que es importante).
+  - Estabilidad: hecha para gestos (1 s + barra de "detectando...").
   - Base de datos de gestos: se entrena con imágenes propias (decidido).
   - Cómo se hace el código y la base de datos de cartas y gestos.
 
@@ -178,7 +188,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Webcam visible en pantalla en una ventanita.
 - Puntuación (ya actualizada en el PDF): fallar no resta puntos, solo vidas (1 parte fallada −1 vida, 2 falladas −2). Solo puntúa acertar las dos partes: +10. Racha de aciertos perfectos seguidos: ×1.5 a los 3, ×2 a los 6, ×2.5 a los 9 (+0.5 cada 3); fallar una parte reinicia la racha. El multiplicador se aplica un turno después de alcanzar el escalón (a los 3 aciertos seguidos, el 4.º turno ya da ×1.5).
 - Primer borrador del juego por terminal en `parte_juego/juego.py` (teclas: elementos v/m/e/r/h, acciones a/d/c/h/g).
-- Juego en Pygame: `parte_juego/interfaz.py` (ejecutar `python parte_juego/interfaz.py`). Teclas provisionales hasta tener visión: elementos 1–5 (porque 'h' chocaba entre Hongo y Huir), acciones A/D/C/H/G.
+- Juego en Pygame: `parte_juego/juego.py` (ejecutar `python parte_juego/juego.py`; antes se llamaba `interfaz.py`). Reglas en `parte_juego/reglas.py` (antes `juego.py`). Teclas provisionales hasta tener visión: elementos 1–5 (porque 'h' chocaba entre Hongo y Huir), acciones A/D/C/H/G.
 - MediaPipe permitido y decidido.
 - Programar en Windows.
 - Base de datos de gestos con imágenes propias.
@@ -199,8 +209,8 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
 | **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa con teclado, interfaz y animaciones hechas; falta ventanita webcam + barra de detección, quitar ayuda de teclas y sonidos) |
-| **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ⬜ |
-| **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ⬜ |
+| **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | 🟡 (gestos hechos; cartas en un .zip por SIFT, sin revisar) |
+| **D. Integración** | Juntar juego y visión, estabilidad ~1 s | 🟡 (gestos integrados; falta cartas) |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ |
 | **Scope (sesión 1)** | Definición del proyecto | ✅ |
 
@@ -229,3 +239,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 4 (ajustes HUD): etiquetas "TU CARTA" / "TU GESTO" para que se entienda que es la jugada del jugador. Ayuda de teclas (temporal) abajo a la derecha, en 4 líneas cortas, entre Ramón y el cuadro.
 - Sesión 4 (efectos al resolver): si pierdes vida, los 3 corazones se sacuden a izquierda y derecha (`SACUDIDA`: ±8, ±6, ±3 px, 50 ms cada uno). TU CARTA / TU GESTO hacen un "pop" (`POP`) al ponerse en verde o rojo.
 - Sesión 4 (cierre): apartado gráfico e interfaz dados por terminados por ahora. Resumen de la interfaz y pendientes en "Interfaz del juego" y "Pendientes del juego/interfaz". Siguiente paso natural: parte C (visión).
+- Sesión 5 (revisión): los compañeros subieron la visión sin actualizar este archivo. Gestos hechos e integrados en el juego (ver "Apartado 2"); cartas solo en un .zip, pendiente de revisar. Renombrado: `interfaz.py` → `juego.py` (el que se ejecuta) y `juego.py` → `reglas.py`. `requirements.txt` ampliado con mediapipe, joblib, scikit-learn, pandas y matplotlib. Pendiente: ordenar qué carpetas necesita el `.exe`, crear el `.exe` (PyInstaller, en Windows) y pantalla completa.
