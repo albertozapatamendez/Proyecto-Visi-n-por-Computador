@@ -79,14 +79,14 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - **Cuadro de diálogo:** abajo, sepia estilo Pokémon (`assets/interfaz/cuadro_texto.png`), fuente Pokemon Classic 32, texto tipo máquina de escribir (`LETRAS_POR_SEG`), flecha ▼ al terminar.
 - **HUD arriba a la izquierda:** 3 corazones (2 vidas cada uno, se vacían de medio en medio; se sacuden al perder vida, `SACUDIDA`); PUNTOS (6 cifras, suben poco a poco `CONTAR_MS` + pop `POP`) y RACHA (+ multiplicador dorado con latido `LATIDO`, solo si > ×1); debajo TU CARTA / TU GESTO ("?" hasta elegir, verde/rojo + pop al resolver). Fuentes pixel OFL: números Press Start 2P (sin tildes), etiquetas Silkscreen; con contorno negro (`texto_borde`).
 - **Arriba a la derecha: ventanita de la webcam + 2 barras de "detectando..." (Carta y Gesto)** (ventanita y barra de gestos de Claudia; barra de cartas y contorno verde de la carta de Claude, sesión 5).
-- **Ayuda de teclas (temporal):** abajo a la derecha; las teclas siguen funcionando como modo prueba (decidido dejarlas de momento).
+- **Ayuda de teclas:** abajo a la derecha, oculta al arrancar; **F1** la muestra/oculta (`AYUDA_VISIBLE`). Las teclas siempre funcionan como modo prueba.
 - **Pantalla:** arranca en pantalla completa; F11 = pantalla completa ↔ ventana; ESC = salir.
 - Todos los tiempos y tamaños de efectos son constantes arriba del archivo.
 
 ### Pendientes del juego/interfaz
 - ~~Ventanita de la webcam + barras de "detectando..."~~: hecha para carta y gesto.
 - ~~Pantalla completa~~: hecho y probado (también en Lubuntu). El juego arranca en pantalla completa (`SCALED | FULLSCREEN`) y F11 cambia a ventana y vuelta.
-- **Pendiente:** que la ayuda de teclas se muestre/oculte con una tecla.
+- ~~Mostrar/ocultar la ayuda de teclas~~: hecho con F1.
 - **Pendiente:** Alberto cambiará algunas frases de `FRASES`.
 - **Pendiente (al final):** organizar qué carpetas necesita el `.exe` y crearlo (PyInstaller, en Windows).
 - Descartado: más emociones de Ramón, respiración, sonidos, pantalla de fin de partida con récord, "cómo se juega" en la pantalla inicial.
@@ -217,7 +217,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
-| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta: tecla para mostrar/ocultar la ayuda, cambiar frases y, al final, el `.exe`) |
+| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta: cambiar frases y, al final, el `.exe`) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ✅ (gestos con MediaPipe + SVM; cartas con SIFT + homografía) |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ✅ (gestos y cartas integrados y probados con la webcam real) |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ (falta base de datos de cartas reales, evaluación de cartas y gestos, memoria y presentación) |
@@ -253,3 +253,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (cartas): revisado el zip de Rodrigo (SIFT + homografía, test sintético 64/64). Extraído a `parte_vision/cartas/` y zip borrado. Nuevo `DetectorCartas` (hilo aparte, estabilidad 1 s, bloqueo). El juego lee la cámara una vez y la pasa a los dos detectores; dos barras (Carta y Gesto) bajo la webcam. Probado aquí sin webcam real (con imagen sintética y gestos simulados): funciona. Falta probarlo con la webcam real.
 - Sesión 5 (documentación): `README.md` con instalación paso a paso para Windows y Linux, controles y problemas típicos. Explicado qué es el `.venv` y el caso de Lubuntu (ver "Logística"). Siguientes pasos: probar con la webcam real, ordenar qué carpetas necesita el `.exe` y crearlo.
 - Sesión 5 (pruebas reales): Alberto probó el juego con la webcam (cartas y gestos funcionan, va fluido) y la pantalla completa en Lubuntu (funciona). Parte D cerrada. Descartados: fin de partida con récord y "cómo se juega". Pendientes: tecla para mostrar/ocultar la ayuda de teclas, cambiar frases, base de datos de cartas reales, evaluación, memoria y presentación y, al final, el `.exe`.
+- Sesión 5 (ayuda F1): la ayuda de teclas empieza oculta y F1 la muestra/oculta (constante `AYUDA_VISIBLE`).

@@ -9,7 +9,7 @@ Partida completa: gestos por webcam (parte_vision/gestos.py) o teclado; cartas d
     elemento: 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo
     acción:   A Atacar · D Defender · C Curarse · H Huir · G Cargar
 - Con las dos partes elegidas se resuelve el turno (reglas de reglas.py).
-- ESPACIO = siguiente turno · R = nueva partida (al acabar) · F11 = pantalla completa/ventana · ESC = salir.
+- ESPACIO = siguiente turno · R = nueva partida (al acabar) · F11 = pantalla completa/ventana · F1 = mostrar/ocultar ayuda de teclas · ESC = salir.
 
 Los valores de posición vienen de la sesión gráfica (CLAUDE.md, "Parte gráfica"):
 están medidos sobre el fondo original de 1672x941 y aquí se escalan a la pantalla.
@@ -63,6 +63,7 @@ CONTAR_MS = 500            # los puntos suben poco a poco hasta el valor nuevo e
 POP = (250, 0.35)          # al ganar puntos el número crece: (duración ms, cuánto crece: 0.35 = +35 %)
 LATIDO = (300, 0.4)        # al subir el multiplicador: (duración ms, cuánto crece)
 
+AYUDA_VISIBLE = False      # ayuda de teclas al arrancar (F1 la muestra/oculta)
 ESPERA_MS = (1500, 3500)   # Ramón espera entre 1.5 y 3.5 s al empezar cada turno
 PAUSA_JUGADA = 1000        # ms que se queda "Has jugado X + Y." (ya escrito) antes de la frase de Ramón
 
@@ -300,12 +301,16 @@ def main():
     f_peq = pygame.font.SysFont(None, 34)
 
     partida = None      # None = pantalla inicial
+    ver_ayuda = AYUDA_VISIBLE
     seguir = True
     while seguir:
         for e in pygame.event.get():
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
                 seguir = False
             elif e.type != pygame.KEYDOWN:
+                continue
+            elif e.key == pygame.K_F1:                       # F1 = mostrar/ocultar ayuda de teclas
+                ver_ayuda = not ver_ayuda
                 continue
             elif e.key == pygame.K_F11:                      # F11 = pantalla completa <-> ventana
                 pygame.display.toggle_fullscreen()
@@ -384,9 +389,10 @@ def main():
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón está pensando..."])
         elif r is None:
             dialogo(pantalla, cuadro, f_dialogo, ["Ramón juega {} + {}.".format(*partida.maquina)])
-            for i, ayuda in enumerate(("1 Volcán  2 Marea  3 Vendaval", "4 Rayo  5 Hongo", "",
-                                       "A Atacar  D Defender  C Curarse", "H Huir  G Cargar")):
-                texto(pantalla, f_peq, ayuda, (ANCHO - 40 - f_peq.size(ayuda)[0], 660 + i * 35))   # abajo a la derecha
+            if ver_ayuda:
+                for i, ayuda in enumerate(("1 Volcán  2 Marea  3 Vendaval", "4 Rayo  5 Hongo", "",
+                                           "A Atacar  D Defender  C Curarse", "H Huir  G Cargar")):
+                    texto(pantalla, f_peq, ayuda, (ANCHO - 40 - f_peq.size(ayuda)[0], 660 + i * 35))   # abajo a la derecha
         elif pygame.time.get_ticks() < r["t"]:           # primero tu jugada...
             dialogo(pantalla, cuadro, f_dialogo, [r["jugada"]])
         else:                                            # ...y después habla Ramón
