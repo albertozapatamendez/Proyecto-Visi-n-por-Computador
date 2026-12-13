@@ -106,7 +106,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - **Hardware:** webcam del portátil o el móvil como webcam (p. ej. apps tipo DroidCam/Iriun). Gráfica AMD Radeon (sin CUDA): si se entrena una red, hacerlo en CPU o con modelos ligeros.
 - **Gestos: hechos e integrados (sesión 5, subido por Claudia, PR #1).** Archivos en `parte_vision/`:
   - `datos.py`: captura la base de datos con la webcam (pide persona y mano; 80 muestras en 20 s por gesto) y guarda los 21 puntos de MediaPipe en `dataset/puntos.csv` (columnas: gesto, persona, mano, foto, x0..z20).
-  - `dataset/puntos.csv`: ~5370 muestras, 3 personas (claudia, ramon, aure), 6 clases: puno, palma, pulgar, tequiero, indice y **ninguno** (lectura falsa).
+  - `dataset/puntos.csv`: ~5370 muestras, 3 personas (claudia, ramon, aure), 6 clases: puno, palma, pulgar, tequiero, indice y **ninguno** (lectura falsa). Por persona: claudia y ramon ~320–480 por gesto; aure la mitad (~160). `datos.py` también guarda fotos en `dataset/fotos/` (el CSV las nombra en la columna `foto`), pero **no están subidas al repo**: el juego no las necesita, pero serían útiles para la memoria (pedírselas a Claudia).
   - `entrenar.py`: normaliza los puntos (respecto a la muñeca y escala), entrena **SVM** (StandardScaler + SVC) con 80/20 estratificado y además prueba "dejar una persona fuera" (más realista); saca matriz de confusión. Genera `modelo_gestos.joblib`.
   - `probar_modelo.py`: prueba el modelo en directo con la webcam.
   - `gestos.py`: clase `DetectorGestos` que usa el juego. Cada fotograma: `img, accion, progreso, estado = detector.actualizar(activo, frame)` (el juego le pasa el fotograma; sin `frame` lee la cámara él mismo). `UMBRAL` = 0.8 de confianza (si no, "ninguno"), `ESTABILIDAD` = 1 s manteniendo el gesto. Al volver a ser tu turno hay que quitar el gesto antes de que cuente otro.
@@ -118,10 +118,18 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   - `reconocimiento_cartas.py` (Rodrigo): programa de prueba con su propia ventana de webcam (`--debug` muestra la carta enderezada).
   - `test_cartas.py` (Rodrigo): prueba sin webcam con escenas sintéticas (carta girada/escalada, luz, desenfoque, reflejos + fondos vacíos): **64/64 (100 %)**. Ojo: son escenas generadas, no fotos reales → para la evaluación hacen falta fotos/vídeos reales.
   - `detector_cartas.py` (Claude): clase `DetectorCartas` para el juego, igual que la de gestos: `elemento, progreso, estado, quad = detector.actualizar(activo, frame)`. Estabilidad 1 s (`ESTABILIDAD`), pérdidas < 0,3 s no reinician (`TOLERANCIA`), bloqueo "Quita la carta" al empezar el turno. SIFT tarda ~130 ms/fotograma → se ejecuta en un **hilo aparte** con el último fotograma para no bajar los fps del juego.
+- **Cómo se integró el código de Rodrigo (sesión 5, Claude):**
+  1. Se revisó el zip en una carpeta aparte (fuera del repo): detector SIFT, programa de prueba con webcam, test sintético y 5 referencias (= diseños originales de Alberto). Test ejecutado: 64/64.
+  2. Se copió a `parte_vision/cartas/` **sin cambiar su lógica**; solo se renombró la carpeta de imágenes `cartas/` → `referencias/` (y su ruta en `reconocimiento_cartas.py`, `test_cartas.py` y `README_INICIO.txt`). Se borró el zip.
+  3. Problemas resueltos: (a) **una sola webcam**: no se puede abrir dos veces → el juego lee el fotograma y se lo pasa a los dos detectores; (b) **velocidad**: SIFT ~130 ms/fotograma → hilo aparte que analiza siempre el último fotograma, así el juego no se traba (~30 fps); (c) **espejo**: SIFT no reconoce la carta volteada → cartas usan el fotograma original y gestos el volteado.
+  4. Se creó `detector_cartas.py` con la misma interfaz que `gestos.py` (estabilidad 1 s, tolerancia 0,3 s, bloqueo al empezar el turno) y nombres traducidos (`VOLCAN` → "Volcán", etc.) a los de `reglas.ELEMENTOS`.
+  5. Probado aquí sin webcam (imagen sintética como cámara, gestos simulados) y después por Alberto con la webcam real: funciona.
 - **Integración visión–juego (sesión 5):** el juego lee la cámara **una sola vez** por fotograma (`detector.cap.read()`) y pasa el fotograma a los dos detectores: gestos lo voltea (espejo, como al grabar los datos); cartas lo usa **sin voltear** (SIFT no reconoce la carta en espejo). El contorno verde de la carta se dibuja en espejo sobre la ventanita. Debajo hay **dos barras** "detectando...": Carta y Gesto. `gestos.py` ahora acepta `actualizar(activo, frame)` (si no se pasa frame, lee la cámara él mismo, como antes).
 - **Probado en real (sesión 5):** con la webcam funcionan cartas y gestos a la vez, sin que la mano de la carta moleste, y el juego va fluido.
 - **Pendientes de visión (parte E, la que más nota da):**
   - **Base de datos de cartas reales:** fotos/vídeos etiquetados de las cartas impresas (ahora solo hay el test sintético).
+  - **Fotos de gestos:** pedir a Claudia la carpeta `dataset/fotos/` (no está en el repo) para enseñar ejemplos en la memoria.
+  - **Gestos de aure:** tiene la mitad de muestras que los demás; tenerlo en cuenta al evaluar (o grabar más).
   - **Evaluación** de cartas y gestos: % de acierto con datos no usados para entrenar, matriz de confusión, pruebas con distinta luz y distintas personas (para gestos, `entrenar.py` ya hace 80/20, "dejar una persona fuera" y matriz de confusión).
   - **Memoria y presentación.**
 
@@ -255,3 +263,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (pruebas reales): Alberto probó el juego con la webcam (cartas y gestos funcionan, va fluido) y la pantalla completa en Lubuntu (funciona). Parte D cerrada. Descartados: fin de partida con récord y "cómo se juega". Pendientes: tecla para mostrar/ocultar la ayuda de teclas, cambiar frases, base de datos de cartas reales, evaluación, memoria y presentación y, al final, el `.exe`.
 - Sesión 5 (ayuda F1): la ayuda de teclas empieza oculta y F1 la muestra/oculta (constante `AYUDA_VISIBLE`).
 - Sesión 5 (limpieza): borrado `prueba_entorno.py` (prueba de Pygame + webcam de la sesión 4; el juego ya hace lo mismo).
+- Sesión 5 (repaso de visión): explicado a Alberto qué hace cada archivo de `parte_vision/`. Apuntado en CLAUDE.md cómo se integró el código de Rodrigo y los pendientes nuevos (fotos de gestos, pocas muestras de aure). Decidido no borrar nada del repo por ahora.
