@@ -1,6 +1,6 @@
 """Elementos y Acciones: el juego (Pygame). Ejecutar: python parte_juego/juego.py
 
-Partida completa: gestos por webcam (parte_vision/gestos.py) o teclado; cartas de momento con teclado.
+Partida completa: carta y gesto por webcam (parte_vision/cartas y parte_vision/gestos) o teclado (modo prueba).
 - Pantalla inicial: Ramón en la pose de espera 1 + "Pulsa ESPACIO para jugar".
 - Cada turno: Ramón empieza en una pose de espera al azar (1, 2 o 3) durante un tiempo al azar (ESPERA_MS)
   y después saca la carta y hace el gesto (pose de acción: gesto + carta + dedos).
@@ -27,8 +27,8 @@ import reglas  # reglas: ELEMENTOS, ACCIONES, resolver, multiplicador, turno_maq
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 A = os.path.join(RAIZ, "parte_grafica", "assets")
 
-# Visión: detector de gestos por webcam (parte_vision/gestos.py)
-sys.path.insert(0, os.path.join(RAIZ, "parte_vision"))
+# Visión: detector de gestos por webcam (parte_vision/gestos/gestos.py)
+sys.path.insert(0, os.path.join(RAIZ, "parte_vision", "gestos"))
 sys.path.insert(0, os.path.join(RAIZ, "parte_vision", "cartas"))
 from gestos import DetectorGestos
 from detector_cartas import DetectorCartas   # cartas por SIFT (parte_vision/cartas/)

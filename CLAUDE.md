@@ -104,7 +104,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   | Cargar | Índice arriba |
   - Posibles confusiones a vigilar en la evaluación: puño ↔ pulgar arriba (solo cambia el pulgar) e índice arriba ↔ "te quiero" (comparten el índice estirado).
 - **Hardware:** webcam del portátil o el móvil como webcam (p. ej. apps tipo DroidCam/Iriun). Gráfica AMD Radeon (sin CUDA): si se entrena una red, hacerlo en CPU o con modelos ligeros.
-- **Gestos: hechos e integrados (sesión 5, subido por Claudia, PR #1).** Archivos en `parte_vision/`:
+- **Gestos: hechos e integrados (sesión 5, subido por Claudia, PR #1).** Archivos en `parte_vision/gestos/` (los scripts usan rutas relativas: ejecutarlos desde esa carpeta):
   - `datos.py`: captura la base de datos con la webcam (pide persona y mano; 80 muestras en 20 s por gesto) y guarda los 21 puntos de MediaPipe en `dataset/puntos.csv` (columnas: gesto, persona, mano, foto, x0..z20).
   - `dataset/puntos.csv`: ~5370 muestras, 3 personas (claudia, ramon, aure), 6 clases: puno, palma, pulgar, tequiero, indice y **ninguno** (lectura falsa). Por persona: claudia y ramon ~320–480 por gesto; aure la mitad (~160). `datos.py` también guarda fotos en `dataset/fotos/` (el CSV las nombra en la columna `foto`), pero **no están subidas al repo**: el juego no las necesita, pero serían útiles para la memoria (pedírselas a Claudia).
   - `entrenar.py`: normaliza los puntos (respecto a la muñeca y escala), entrena **SVM** (StandardScaler + SVC) con 80/20 estratificado y además prueba "dejar una persona fuera" (más realista); saca matriz de confusión. Genera `modelo_gestos.joblib`.
@@ -214,7 +214,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Grupo y fecha de entrega: no relevantes para el scope.
 
 ## Estructura del repositorio
-- `parte_vision/`: código de visión (parte C). Gestos en la raíz de la carpeta (`gestos.py`, `datos.py`, `entrenar.py`, `probar_modelo.py`, `dataset/`, modelos); cartas en `parte_vision/cartas/`.
+- `parte_vision/`: código de visión (parte C), en dos subcarpetas: `gestos/` (`gestos.py`, `datos.py`, `entrenar.py`, `probar_modelo.py`, `dataset/`, modelos) y `cartas/`.
 - `parte_juego/`: código del juego (parte B).
 - `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza, capas y composición), `previews/` (escenas aprobadas).
 
@@ -264,3 +264,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (ayuda F1): la ayuda de teclas empieza oculta y F1 la muestra/oculta (constante `AYUDA_VISIBLE`).
 - Sesión 5 (limpieza): borrado `prueba_entorno.py` (prueba de Pygame + webcam de la sesión 4; el juego ya hace lo mismo).
 - Sesión 5 (repaso de visión): explicado a Alberto qué hace cada archivo de `parte_vision/`. Apuntado en CLAUDE.md cómo se integró el código de Rodrigo y los pendientes nuevos (fotos de gestos, pocas muestras de aure). Decidido no borrar nada del repo por ahora.
+- Sesión 5 (orden de visión): los archivos de gestos pasan a `parte_vision/gestos/` (las cartas ya estaban en `parte_vision/cartas/`). Cambiada la ruta en `juego.py`.

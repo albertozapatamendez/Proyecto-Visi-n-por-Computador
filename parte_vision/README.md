@@ -1,3 +1,7 @@
 # Parte visión
 
-Código de visión por computador: gestos (MediaPipe + clasificador propio) y cartas (contornos + color). Ver parte C del plan en `CLAUDE.md`.
+Código de visión por computador, en dos subcarpetas:
+- `gestos/`: gestos con MediaPipe + clasificador SVM propio.
+- `cartas/`: cartas con SIFT + homografía.
+
+Ver el apartado 2 de `CLAUDE.md`.
