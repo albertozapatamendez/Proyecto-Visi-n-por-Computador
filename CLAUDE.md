@@ -78,8 +78,9 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - **Flujo de un turno:** Ramón piensa (pose de espera al azar, `ESPERA_MS` 1,5–3,5 s, meneo `MENEO`) → juega (pose de acción + saltito `SALTO`; cuadro: "Ramón juega X + Y.") → el jugador elige carta y gesto en cualquier orden → se resuelve: cuadro "Has jugado X + Y." (Ramón sigue en acción, `PAUSA_JUGADA`) → Ramón habla (otra pose de espera + meneo; frase de `FRASES` según vidas perdidas 0/1/2, editable por Alberto) → ESPACIO = turno siguiente.
 - **Cuadro de diálogo:** abajo, sepia estilo Pokémon (`assets/interfaz/cuadro_texto.png`), fuente Pokemon Classic 32, texto tipo máquina de escribir (`LETRAS_POR_SEG`), flecha ▼ al terminar.
 - **HUD arriba a la izquierda:** 3 corazones (2 vidas cada uno, se vacían de medio en medio; se sacuden al perder vida, `SACUDIDA`); PUNTOS (6 cifras, suben poco a poco `CONTAR_MS` + pop `POP`) y RACHA (+ multiplicador dorado con latido `LATIDO`, solo si > ×1); debajo TU CARTA / TU GESTO ("?" hasta elegir, verde/rojo + pop al resolver). Fuentes pixel OFL: números Press Start 2P (sin tildes), etiquetas Silkscreen; con contorno negro (`texto_borde`).
-- **Arriba a la derecha: ventanita de la webcam + barra de "detectando..."** (hecha por Claudia, sesión 5).
-- **Ayuda de teclas (temporal):** abajo a la derecha; se quitará cuando funcione la visión.
+- **Arriba a la derecha: ventanita de la webcam + 2 barras de "detectando..." (Carta y Gesto)** (ventanita y barra de gestos de Claudia; barra de cartas y contorno verde de la carta de Claude, sesión 5).
+- **Ayuda de teclas (temporal):** abajo a la derecha; las teclas siguen funcionando como modo prueba (decidido dejarlas de momento).
+- **Pantalla:** arranca en pantalla completa; F11 = pantalla completa ↔ ventana; ESC = salir.
 - Todos los tiempos y tamaños de efectos son constantes arriba del archivo.
 
 ### Pendientes del juego/interfaz
@@ -173,6 +174,9 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - **Repositorio:** el código vive en este repo de GitHub; se clona en el PC y se trabaja ahí.
 - **Qué es el juego:** un programa Python local, sin internet ni servidor. Sin motor gráfico (nada de Unity/Godot): se usa la librería **Pygame** para la ventana y el dibujo.
 - **Llevarlo a otro PC:** copiar el proyecto e instalar librerías, o empaquetarlo en `.exe` con PyInstaller. Móvil/web fuera del alcance.
+- **Instalar y jugar desde el repo (sesión 5):** pasos para Windows y Linux en `README.md` (lo primero que enseña GitHub). Resumen: clonar → `python -m venv .venv` → activar (`.venv\Scripts\activate` en Windows, `source .venv/bin/activate` en Linux) → `pip install -r requirements.txt` → `python parte_juego/juego.py`. En Linux antes: `sudo apt install python3-venv python3-pip git`.
+- **Entorno virtual (`.venv`):** carpeta con un Python y librerías propias del proyecto. No se sube a GitHub (`.gitignore`): cada uno crea el suyo; lo que se comparte es `requirements.txt`. Quien juegue con el `.exe` no lo necesita.
+- **Una compañera usa Lubuntu (Linux):** un `.exe` solo funciona en Windows; ella juega desde el código (o haría falta una versión Linux hecha con PyInstaller desde Linux). Mediapipe puede dar problemas con Python ≥ 3.13.
 - **Cómo se junta visión y juego:** todo en un mismo programa, en bucle:
   1. OpenCV captura un fotograma de la webcam.
   2. Módulo de visión: detecta carta y gesto.
@@ -184,8 +188,8 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 1. ~~Formato y tamaño del pixel art~~: resuelto (lienzo 1070×1470, ver "Parte gráfica").
 2. Animaciones: cuáles y cuántas, según lo que cueste programarlas.
 3. ~~El diseño de las cartas~~: resuelto (diseños de Alberto).
-4. Estabilidad de la detección (~1 s): se decide al programar.
-5. Cómo se hace el código y la base de datos de las cartas.
+4. ~~Estabilidad de la detección~~: resuelto (1 s para carta y gesto, con barras).
+5. ~~Código de las cartas~~: resuelto (SIFT + homografía, Rodrigo). Pendiente: base de datos de fotos reales de cartas para evaluar.
 
 ## Decisiones tomadas
 - Cartas de diseño propio, muy distintivas.
@@ -215,7 +219,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
-| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa con teclado, interfaz y animaciones hechas; falta ventanita webcam + barra de detección, quitar ayuda de teclas y sonidos) |
+| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta organizar carpetas para el `.exe`, crear el `.exe` y sonidos) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ✅ (gestos con MediaPipe + SVM; cartas con SIFT + homografía) |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | 🟡 (gestos y cartas integrados; falta probar en real con la webcam) |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ |
@@ -249,3 +253,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (revisión): los compañeros subieron la visión sin actualizar este archivo. Gestos hechos e integrados en el juego (ver "Apartado 2"); cartas solo en un .zip, pendiente de revisar. Renombrado: `interfaz.py` → `juego.py` (el que se ejecuta) y `juego.py` → `reglas.py`. `requirements.txt` ampliado con mediapipe, joblib, scikit-learn, pandas y matplotlib. Pendiente: ordenar qué carpetas necesita el `.exe`, crear el `.exe` (PyInstaller, en Windows) y pantalla completa.
 - Sesión 5 (pantalla completa): el juego arranca en pantalla completa y F11 alterna pantalla completa/ventana (en Lubuntu salía en ventana).
 - Sesión 5 (cartas): revisado el zip de Rodrigo (SIFT + homografía, test sintético 64/64). Extraído a `parte_vision/cartas/` y zip borrado. Nuevo `DetectorCartas` (hilo aparte, estabilidad 1 s, bloqueo). El juego lee la cámara una vez y la pasa a los dos detectores; dos barras (Carta y Gesto) bajo la webcam. Probado aquí sin webcam real (con imagen sintética y gestos simulados): funciona. Falta probarlo con la webcam real.
+- Sesión 5 (documentación): `README.md` con instalación paso a paso para Windows y Linux, controles y problemas típicos. Explicado qué es el `.venv` y el caso de Lubuntu (ver "Logística"). Siguientes pasos: probar con la webcam real, ordenar qué carpetas necesita el `.exe` y crearlo.
