@@ -88,9 +88,8 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - ~~Pantalla completa~~: hecho (sesión 5). El juego arranca en pantalla completa (`SCALED | FULLSCREEN`) y F11 cambia a ventana y vuelta. Pendiente comprobarlo en el PC con Lubuntu.
 - Quitar la ayuda de teclas cuando haya visión.
 - Alberto quizá cambie frases de `FRASES`.
-- Sonidos (clic de texto, acierto, perder vida, música): Alberto se lo apunta.
 - Secundario: pantalla de fin de partida más vistosa con récord guardado; "cómo se juega" en la pantalla inicial.
-- Descartado: más emociones de Ramón, respiración.
+- Descartado: más emociones de Ramón, respiración, sonidos.
 
 ## Apartado 2: Visión por computador
 - Reconocer por webcam la carta (elemento) y el gesto (acción) del jugador.
@@ -219,7 +218,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
-| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta organizar carpetas para el `.exe`, crear el `.exe` y sonidos) |
+| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta organizar carpetas para el `.exe`, crear el `.exe`) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ✅ (gestos con MediaPipe + SVM; cartas con SIFT + homografía) |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | 🟡 (gestos y cartas integrados; falta probar en real con la webcam) |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ |
