@@ -18,6 +18,8 @@ import math
 import os
 import random
 import sys
+import cv2 as cv
+import numpy as np
 import pygame
 
 import reglas  # reglas: ELEMENTOS, ACCIONES, resolver, multiplicador, turno_maquina...
@@ -27,7 +29,9 @@ A = os.path.join(RAIZ, "parte_grafica", "assets")
 
 # Visión: detector de gestos por webcam (parte_vision/gestos.py)
 sys.path.insert(0, os.path.join(RAIZ, "parte_vision"))
+sys.path.insert(0, os.path.join(RAIZ, "parte_vision", "cartas"))
 from gestos import DetectorGestos
+from detector_cartas import DetectorCartas   # cartas por SIFT (parte_vision/cartas/)
 
 ANCHO, ALTO = 1920, 1080
 ESC = ANCHO / 1672                      # fondo original 1672x941 -> pantalla 1920x1080
@@ -175,17 +179,19 @@ CAM_TAM = (400, 300)                       # ventanita de la webcam (arriba a la
 CAM_POS = (ANCHO - 40 - CAM_TAM[0], 25)
 
 
-def dibujar_camara(pantalla, img, progreso, estado, f):
-    """Ventanita de la webcam + barra de 'detectando...' (se rellena al mantener el gesto ~1 s)."""
+def dibujar_camara(pantalla, img, barras, f):
+    """Ventanita de la webcam + una barra de 'detectando...' por cada parte (carta y gesto).
+    barras = [(nombre, progreso 0-1, estado), ...]; cada barra se rellena al mantener ~1 s."""
     x, y = CAM_POS
     if img is not None:
         sup = pygame.image.frombuffer(img.tobytes(), (img.shape[1], img.shape[0]), "RGB")
         pantalla.blit(pygame.transform.smoothscale(sup, CAM_TAM), (x, y))
     pygame.draw.rect(pantalla, BLANCO, (x - 3, y - 3, CAM_TAM[0] + 6, CAM_TAM[1] + 6), 3)
-    yb = y + CAM_TAM[1] + 14
-    pygame.draw.rect(pantalla, BLANCO, (x, yb, CAM_TAM[0], 22), 3)
-    pygame.draw.rect(pantalla, VERDE if progreso >= 1 else DORADO, (x + 3, yb + 3, round((CAM_TAM[0] - 6) * progreso), 16))
-    texto(pantalla, f, estado, (x, yb + 32))
+    for i, (nombre, progreso, estado) in enumerate(barras):
+        yb = y + CAM_TAM[1] + 14 + i * 66
+        pygame.draw.rect(pantalla, BLANCO, (x, yb, CAM_TAM[0], 22), 3)
+        pygame.draw.rect(pantalla, VERDE if progreso >= 1 else DORADO, (x + 3, yb + 3, round((CAM_TAM[0] - 6) * progreso), 16))
+        texto(pantalla, f, f"{nombre}: {estado}", (x, yb + 30))
 
 
 class Marcador:
@@ -278,7 +284,8 @@ def main():
     pantalla = pygame.display.set_mode((ANCHO, ALTO), pygame.SCALED | pygame.FULLSCREEN)  # pantalla completa, se reescala a cualquier resolución
     pygame.display.set_caption("Elementos y Acciones")
     reloj = pygame.time.Clock()
-    detector = DetectorGestos()   # abre la webcam y carga el modelo
+    detector = DetectorGestos()          # abre la webcam y carga el modelo de gestos
+    detector_cartas = DetectorCartas()   # carga las 5 cartas de referencia (analiza en un hilo aparte)
 
     fondo = cargar(f"{A}/fondo/fondo_prueba3.png", (ANCHO, round(941 * ESC)))
     tam = (round(TAM_RAMON[0] * ESC), round(TAM_RAMON[1] * ESC))
@@ -318,7 +325,19 @@ def main():
 
         # --- Visión: la webcam solo cuenta cuando es el turno del jugador ---
         activo = partida is not None and not partida.terminada and not partida.esperando and partida.resultado is None
-        img, accion, progreso, estado = detector.actualizar(activo)
+        ok, frame = detector.cap.read()               # la cámara se lee UNA vez y va a los dos detectores
+        frame = frame if ok else None
+        if frame is not None:
+            img, accion, progreso, estado = detector.actualizar(activo, frame)   # gestos (voltea la imagen)
+        else:
+            img, accion, progreso, estado = None, None, 0.0, "Sin cámara"
+        elemento, prog_c, estado_c, quad = detector_cartas.actualizar(activo, frame)  # cartas (sin voltear)
+        if quad is not None and img is not None:      # contorno de la carta, en espejo como la imagen
+            esquinas = [(img.shape[1] - 1 - int(px), int(py)) for px, py in quad]
+            cv.polylines(img, [np.array(esquinas, np.int32)], True, (0, 255, 0), 3)
+        barras = [("Carta", prog_c, estado_c), ("Gesto", progreso, estado)]
+        if elemento:
+            partida.elegir(elemento=elemento)
         if accion:
             partida.elegir(accion=accion)
 
@@ -328,7 +347,7 @@ def main():
         if partida is None:                                   # pantalla inicial
             pantalla.blit(espera[1], (x, round(Y_ESPERA[1] * ESC)))
             dialogo(pantalla, cuadro, f_dialogo, ["Pulsa ESPACIO para jugar"], flecha=True)
-            dibujar_camara(pantalla, img, progreso, estado, f_peq)
+            dibujar_camara(pantalla, img, barras, f_peq)
             pygame.display.flip()
             reloj.tick(60)
             continue
@@ -382,11 +401,12 @@ def main():
                 pop = crecer(pygame.time.get_ticks() - r["t_res"], POP) if r else 1   # pop al ponerse verde/rojo
                 poner(pantalla, texto_borde(f_num, (valor or "?").upper(), col), (xx, 245), pop)
 
-        dibujar_camara(pantalla, img, progreso, estado, f_peq)
+        dibujar_camara(pantalla, img, barras, f_peq)
         pygame.display.flip()
         reloj.tick(60)
 
     detector.cerrar()
+    detector_cartas.cerrar()
     pygame.quit()
 
 

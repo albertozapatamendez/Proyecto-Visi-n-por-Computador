@@ -83,7 +83,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - Todos los tiempos y tamaños de efectos son constantes arriba del archivo.
 
 ### Pendientes del juego/interfaz
-- ~~Ventanita de la webcam + barra de "detectando..."~~: hecha para gestos. Falta la carta.
+- ~~Ventanita de la webcam + barras de "detectando..."~~: hecha para carta y gesto.
 - ~~Pantalla completa~~: hecho (sesión 5). El juego arranca en pantalla completa (`SCALED | FULLSCREEN`) y F11 cambia a ventana y vuelta. Pendiente comprobarlo en el PC con Lubuntu.
 - Quitar la ayuda de teclas cuando haya visión.
 - Alberto quizá cambie frases de `FRASES`.
@@ -112,10 +112,17 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   - `gestos.py`: clase `DetectorGestos` que usa el juego. Cada fotograma: `img, accion, progreso, estado = detector.actualizar(activo)`. `UMBRAL` = 0.8 de confianza (si no, "ninguno"), `ESTABILIDAD` = 1 s manteniendo el gesto. Al volver a ser tu turno hay que quitar el gesto antes de que cuente otro.
   - `gesture_recognizer.task`: modelo de MediaPipe, solo se usa para sacar los 21 puntos.
   - En el juego: ventanita de la webcam arriba a la derecha (`CAM_TAM` 400×300) + barra de "detectando..." (`dibujar_camara`). La webcam solo cuenta en el turno del jugador. Las teclas siguen funcionando (se dejan de momento).
-- **Cartas:** Rodrigo subió `parte_vision/ProyectoVision_ReconocimientoCARTAS_Vfinal.zip` (reconocimiento por SIFT con fotos de las 5 cartas). **Pendiente de revisar con Alberto; aún no integrado**: en el juego la carta se elige con las teclas 1–5.
+- **Cartas: hechas e integradas (sesión 5; código de Rodrigo, integración de Claude).** Carpeta `parte_vision/cartas/` (el .zip original se borró del repo, queda en el historial de Git):
+  - `vision_cartas.py` (Rodrigo): clase `CardRecognizer`. **SIFT + homografía** sobre toda la carta, comparando con las 5 referencias (CLAHE en gris, ratio test 0.72, RANSAC; mínimo 12 inliers y ratio 0.45; descarta cuadriláteros raros y empates entre dos cartas). No necesita ver el borde del papel. No usa el color ni el medallón para decidir.
+  - `referencias/`: las 5 cartas de referencia (= diseños originales de Alberto, 1024×1536; en el zip la carpeta se llamaba `cartas/`).
+  - `reconocimiento_cartas.py` (Rodrigo): programa de prueba con su propia ventana de webcam (`--debug` muestra la carta enderezada).
+  - `test_cartas.py` (Rodrigo): prueba sin webcam con escenas sintéticas (carta girada/escalada, luz, desenfoque, reflejos + fondos vacíos): **64/64 (100 %)**. Ojo: son escenas generadas, no fotos reales → para la evaluación hacen falta fotos/vídeos reales.
+  - `detector_cartas.py` (Claude): clase `DetectorCartas` para el juego, igual que la de gestos: `elemento, progreso, estado, quad = detector.actualizar(activo, frame)`. Estabilidad 1 s (`ESTABILIDAD`), pérdidas < 0,3 s no reinician (`TOLERANCIA`), bloqueo "Quita la carta" al empezar el turno. SIFT tarda ~130 ms/fotograma → se ejecuta en un **hilo aparte** con el último fotograma para no bajar los fps del juego.
+- **Integración visión–juego (sesión 5):** el juego lee la cámara **una sola vez** por fotograma (`detector.cap.read()`) y pasa el fotograma a los dos detectores: gestos lo voltea (espejo, como al grabar los datos); cartas lo usa **sin voltear** (SIFT no reconoce la carta en espejo). El contorno verde de la carta se dibuja en espejo sobre la ventanita. Debajo hay **dos barras** "detectando...": Carta y Gesto. `gestos.py` ahora acepta `actualizar(activo, frame)` (si no se pasa frame, lee la cámara él mismo, como antes).
+- **Por probar en real:** que la mano que sujeta la carta no se tome como gesto; fps del juego con la webcam real.
 - **Pendientes de visión:**
   - Diseño de las cartas: hecho por Alberto (ver "Parte gráfica").
-  - Estabilidad: hecha para gestos (1 s + barra de "detectando...").
+  - Estabilidad: hecha para gestos y cartas (1 s + barras de "detectando...").
   - Base de datos de gestos: se entrena con imágenes propias (decidido).
   - Cómo se hace el código y la base de datos de cartas y gestos.
 
@@ -197,7 +204,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 - Grupo y fecha de entrega: no relevantes para el scope.
 
 ## Estructura del repositorio
-- `parte_vision/`: código de visión (parte C). Incluye `Reconocimiento_Caartas.zip`.
+- `parte_vision/`: código de visión (parte C). Gestos en la raíz de la carpeta (`gestos.py`, `datos.py`, `entrenar.py`, `probar_modelo.py`, `dataset/`, modelos); cartas en `parte_vision/cartas/`.
 - `parte_juego/`: código del juego (parte B).
 - `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza, capas y composición), `previews/` (escenas aprobadas).
 
@@ -209,8 +216,8 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
 | **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa con teclado, interfaz y animaciones hechas; falta ventanita webcam + barra de detección, quitar ayuda de teclas y sonidos) |
-| **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | 🟡 (gestos hechos; cartas en un .zip por SIFT, sin revisar) |
-| **D. Integración** | Juntar juego y visión, estabilidad ~1 s | 🟡 (gestos integrados; falta cartas) |
+| **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ✅ (gestos con MediaPipe + SVM; cartas con SIFT + homografía) |
+| **D. Integración** | Juntar juego y visión, estabilidad ~1 s | 🟡 (gestos y cartas integrados; falta probar en real con la webcam) |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ |
 | **Scope (sesión 1)** | Definición del proyecto | ✅ |
 
@@ -241,3 +248,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 4 (cierre): apartado gráfico e interfaz dados por terminados por ahora. Resumen de la interfaz y pendientes en "Interfaz del juego" y "Pendientes del juego/interfaz". Siguiente paso natural: parte C (visión).
 - Sesión 5 (revisión): los compañeros subieron la visión sin actualizar este archivo. Gestos hechos e integrados en el juego (ver "Apartado 2"); cartas solo en un .zip, pendiente de revisar. Renombrado: `interfaz.py` → `juego.py` (el que se ejecuta) y `juego.py` → `reglas.py`. `requirements.txt` ampliado con mediapipe, joblib, scikit-learn, pandas y matplotlib. Pendiente: ordenar qué carpetas necesita el `.exe`, crear el `.exe` (PyInstaller, en Windows) y pantalla completa.
 - Sesión 5 (pantalla completa): el juego arranca en pantalla completa y F11 alterna pantalla completa/ventana (en Lubuntu salía en ventana).
+- Sesión 5 (cartas): revisado el zip de Rodrigo (SIFT + homografía, test sintético 64/64). Extraído a `parte_vision/cartas/` y zip borrado. Nuevo `DetectorCartas` (hilo aparte, estabilidad 1 s, bloqueo). El juego lee la cámara una vez y la pasa a los dos detectores; dos barras (Carta y Gesto) bajo la webcam. Probado aquí sin webcam real (con imagen sintética y gestos simulados): funciona. Falta probarlo con la webcam real.

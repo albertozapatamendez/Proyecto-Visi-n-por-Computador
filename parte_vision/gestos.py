@@ -61,10 +61,13 @@ class DetectorGestos:
         self.inicio = 0.0        # cuándo empezó a mantenerse
         self.bloqueado = True    # hasta que se vea un fotograma sin gesto válido
 
-    def actualizar(self, activo=True):
-        ok, frame = self.cap.read()
-        if not ok:
-            return None, None, 0.0, "Sin cámara"
+    def actualizar(self, activo=True, frame=None):
+        """frame: fotograma BGR de la cámara SIN voltear. Si es None, se lee aquí de la cámara.
+        (El juego lo lee una sola vez y se lo pasa también al detector de cartas.)"""
+        if frame is None:
+            ok, frame = self.cap.read()
+            if not ok:
+                return None, None, 0.0, "Sin cámara"
         frame = cv.flip(frame, 1)  # espejo, igual que al grabar los datos
         rgb = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
         resultado = self.reconocedor.recognize(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))

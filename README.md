@@ -73,7 +73,7 @@ Desde la carpeta del proyecto: `git pull` (en VS Code, botón **Sincronizar**). 
 ### Controles
 
 - **ESPACIO**: empezar / siguiente turno · **R**: nueva partida al acabar · **F11**: pantalla completa ↔ ventana · **ESC**: salir.
-- Gesto: se detecta por webcam (mantenerlo ~1 s). Carta: de momento con las teclas 1–5.
+- Carta y gesto: se detectan por webcam (mantener cada uno ~1 s hasta que se llene su barra). Al empezar tu turno hay que quitar la carta/mano y volver a enseñarla.
 - Teclas de prueba: elementos 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo; acciones A Atacar · D Defender · C Curarse · H Huir · G Cargar.
 
 ### Problemas típicos
