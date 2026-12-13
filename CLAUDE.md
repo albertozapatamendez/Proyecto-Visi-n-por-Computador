@@ -84,7 +84,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 
 ### Pendientes del juego/interfaz
 - ~~Ventanita de la webcam + barra de "detectando..."~~: hecha para gestos. Falta la carta.
-- Pantalla completa: en el PC de una amiga (Lubuntu/Linux) el juego sale en modo ventana.
+- ~~Pantalla completa~~: hecho (sesión 5). El juego arranca en pantalla completa (`SCALED | FULLSCREEN`) y F11 cambia a ventana y vuelta. Pendiente comprobarlo en el PC con Lubuntu.
 - Quitar la ayuda de teclas cuando haya visión.
 - Alberto quizá cambie frases de `FRASES`.
 - Sonidos (clic de texto, acierto, perder vida, música): Alberto se lo apunta.
@@ -240,3 +240,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 4 (efectos al resolver): si pierdes vida, los 3 corazones se sacuden a izquierda y derecha (`SACUDIDA`: ±8, ±6, ±3 px, 50 ms cada uno). TU CARTA / TU GESTO hacen un "pop" (`POP`) al ponerse en verde o rojo.
 - Sesión 4 (cierre): apartado gráfico e interfaz dados por terminados por ahora. Resumen de la interfaz y pendientes en "Interfaz del juego" y "Pendientes del juego/interfaz". Siguiente paso natural: parte C (visión).
 - Sesión 5 (revisión): los compañeros subieron la visión sin actualizar este archivo. Gestos hechos e integrados en el juego (ver "Apartado 2"); cartas solo en un .zip, pendiente de revisar. Renombrado: `interfaz.py` → `juego.py` (el que se ejecuta) y `juego.py` → `reglas.py`. `requirements.txt` ampliado con mediapipe, joblib, scikit-learn, pandas y matplotlib. Pendiente: ordenar qué carpetas necesita el `.exe`, crear el `.exe` (PyInstaller, en Windows) y pantalla completa.
+- Sesión 5 (pantalla completa): el juego arranca en pantalla completa y F11 alterna pantalla completa/ventana (en Lubuntu salía en ventana).

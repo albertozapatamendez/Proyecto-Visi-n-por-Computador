@@ -9,7 +9,7 @@ Partida completa: gestos por webcam (parte_vision/gestos.py) o teclado; cartas d
     elemento: 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo
     acción:   A Atacar · D Defender · C Curarse · H Huir · G Cargar
 - Con las dos partes elegidas se resuelve el turno (reglas de reglas.py).
-- ESPACIO = siguiente turno · R = nueva partida (al acabar) · ESC = salir.
+- ESPACIO = siguiente turno · R = nueva partida (al acabar) · F11 = pantalla completa/ventana · ESC = salir.
 
 Los valores de posición vienen de la sesión gráfica (CLAUDE.md, "Parte gráfica"):
 están medidos sobre el fondo original de 1672x941 y aquí se escalan a la pantalla.
@@ -275,7 +275,7 @@ class Partida:
 
 def main():
     pygame.init()
-    pantalla = pygame.display.set_mode((ANCHO, ALTO), pygame.SCALED)  # se reescala si no cabe
+    pantalla = pygame.display.set_mode((ANCHO, ALTO), pygame.SCALED | pygame.FULLSCREEN)  # pantalla completa, se reescala a cualquier resolución
     pygame.display.set_caption("Elementos y Acciones")
     reloj = pygame.time.Clock()
     detector = DetectorGestos()   # abre la webcam y carga el modelo
@@ -299,6 +299,9 @@ def main():
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
                 seguir = False
             elif e.type != pygame.KEYDOWN:
+                continue
+            elif e.key == pygame.K_F11:                      # F11 = pantalla completa <-> ventana
+                pygame.display.toggle_fullscreen()
                 continue
             elif partida is None:
                 if e.key == pygame.K_SPACE:
