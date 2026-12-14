@@ -93,7 +93,8 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   - Una carpeta nueva **dentro del repo** con **copias** de solo lo que el juego necesita. **El repo se queda igual: no se borra ni se mueve nada.**
   - Para mandarla a quien sea: esa persona crea su `.venv`, instala los requisitos y ejecuta `python parte_juego/juego.py` desde la carpeta.
   - **Confirmado por Alberto:** nombre `juego_portable/` y **misma estructura de subcarpetas** que el repo (`parte_juego/`, `parte_vision/gestos/`, `parte_vision/cartas/`, `parte_grafica/assets/...`), así el código funciona sin tocar rutas.
-  - Pendiente de confirmar: (3) un script `crear_portable.py` que regenere la carpeta con un comando (la copia no se actualiza sola si cambia el código); (4) incluir un `README.md` corto (Windows y Linux) y un `requirements.txt` solo con lo que usa el juego (sin pandas ni matplotlib).
+  - **Sin script para regenerarla** (decidido por Alberto): se hará una sola vez, al final, con el código ya definitivo.
+  - Pendiente de confirmar: (4) incluir un `README.md` corto (Windows y Linux) y un `requirements.txt` solo con lo que usa el juego (sin pandas ni matplotlib).
   - Archivos necesarios: `parte_juego/juego.py` y `reglas.py`; `parte_vision/gestos/gestos.py`, `modelo_gestos.joblib`, `gesture_recognizer.task`; `parte_vision/cartas/detector_cartas.py`, `vision_cartas.py`, `referencias/`; `parte_grafica/assets/fondo/fondo_prueba3.png`, `personaje/espera/`, `personaje/accion/`, `capas/`, `interfaz/`, `fuentes/`. Comprobar antes de copiar que no falte nada (buscar rutas en el código).
 - Descartado: más emociones de Ramón, respiración, sonidos, pantalla de fin de partida con récord, "cómo se juega" en la pantalla inicial.
 
