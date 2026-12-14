@@ -1,19 +1,3 @@
-"""Elementos y Acciones: el juego (Pygame). Ejecutar: python parte_juego/juego.py
-
-Partida completa: carta y gesto por webcam (parte_vision/cartas y parte_vision/gestos) o teclado (modo prueba).
-- Pantalla inicial: Ramón en la pose de espera 1 + "Pulsa ESPACIO para jugar".
-- Cada turno: Ramón empieza en una pose de espera al azar (1, 2 o 3) durante un tiempo al azar (ESPERA_MS)
-  y después saca la carta y hace el gesto (pose de acción: gesto + carta + dedos).
-  Mientras espera, las teclas del jugador no cuentan.
-- El jugador responde, en cualquier orden:
-    elemento: 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo
-    acción:   A Atacar · D Defender · C Curarse · H Huir · G Cargar
-- Con las dos partes elegidas se resuelve el turno (reglas de reglas.py).
-- ESPACIO = siguiente turno · R = nueva partida (al acabar) · F11 = pantalla completa/ventana · F1 = mostrar/ocultar ayuda de teclas · ESC = salir.
-
-Los valores de posición vienen de la sesión gráfica (CLAUDE.md, "Parte gráfica"):
-están medidos sobre el fondo original de 1672x941 y aquí se escalan a la pantalla.
-"""
 import math
 import os
 import random
