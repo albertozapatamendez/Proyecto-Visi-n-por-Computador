@@ -4,6 +4,6 @@ numpy
 pillow
 mediapipe
 joblib
-scikit-learn
+scikit-learn==1.9.1
 pandas
 matplotlib

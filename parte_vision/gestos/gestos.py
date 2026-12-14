@@ -2,7 +2,7 @@
 
 Uso desde el juego (cada fotograma):
     detector = DetectorGestos()
-    img, accion, progreso, estado = detector.actualizar(activo)
+    img, accion, progreso, estado = detector.actualizar(activo, frame)   # frame opcional: sin él lee la cámara
     ...
     detector.cerrar()
 

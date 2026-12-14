@@ -43,7 +43,7 @@ Y_ESPERA = {1: -26, 2: -23, 3: -26}
 ARCHIVO_ESPERA = {1: "ramon_sentado_limpio", 2: "ramon_sentado2_limpio", 3: "ramon_sentado3_limpio"}
 Y_ACCION = {"Atacar": -20, "Defender": -19, "Curarse": -17, "Huir": -14, "Cargar": -5}
 
-# Teclas del jugador (provisionales hasta tener la visión)
+# Teclas del jugador (modo prueba; lo normal es jugar con la webcam)
 TECLAS_ELEMENTO = {pygame.K_1: "Volcán", pygame.K_2: "Marea", pygame.K_3: "Vendaval",
                    pygame.K_4: "Rayo", pygame.K_5: "Hongo"}
 TECLAS_ACCION = {pygame.K_a: "Atacar", pygame.K_d: "Defender", pygame.K_c: "Curarse",
@@ -371,7 +371,7 @@ def main():
             for capa in (gestos[acc_m], cartas[elem_m], dedos):   # gesto -> carta -> dedos
                 pantalla.blit(capa, (x, y))
 
-        # Marcador arriba a la izquierda (provisional)
+        # Marcador arriba a la izquierda
         # Vidas: 3 corazones, cada uno vale 2 vidas (lleno, medio o vacío)
         r = partida.resultado
         sacude = desplazamiento_meneo(pygame.time.get_ticks() - r["t_res"], SACUDIDA) if r and r["perdidas"] else 0

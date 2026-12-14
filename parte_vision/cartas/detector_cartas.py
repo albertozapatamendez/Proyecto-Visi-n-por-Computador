@@ -15,7 +15,7 @@ Uso desde el juego (cada fotograma, con el fotograma de la cámara SIN voltear):
              quitado la carta antes de que cuente una nueva (igual que en gestos.py).
 
 SIFT tarda ~130 ms por fotograma: se ejecuta en un hilo aparte con el último fotograma
-recibido, para que el juego no baje de 60 fps.
+recibido, para que el juego no se trabe (va a ~30 fps, lo que da la webcam).
 """
 import os
 import threading
