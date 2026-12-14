@@ -224,7 +224,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 ## Estructura del repositorio
 - `parte_vision/`: código de visión (parte C), en dos subcarpetas: `gestos/` (`gestos.py`, `datos.py`, `entrenar.py`, `probar_modelo.py`, `dataset/`, modelos) y `cartas/`.
 - `parte_juego/`: código del juego (parte B).
-- `documentos/`: documentos de la entrega. `guion_memoria.pdf` = primer boceto del guion de la memoria (incompleto, sesión 5).
+- `documentos/`: documentos de la entrega. `guion_memoria.pdf` = primer boceto del guion de la memoria (incompleto, sesión 5); `guion_presentacion.md` = esqueleto e ideas para el PowerPoint (sesión 5).
 - `proyecto/`: carpeta portable con copias de lo necesario para jugar (ver "Pendientes del juego/interfaz").
 - `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza, capas y composición), `previews/` (escenas aprobadas).
 
@@ -281,3 +281,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (carpeta portable): creada `proyecto/` con copias de lo necesario (misma estructura que el repo), `README.md` y `requirements.txt` reducido. Probada aquí arrancando el juego desde ella (con gestos y cámara simulados, porque mediapipe no funciona en este contenedor): carga todos los assets y las referencias de cartas y cierra sin errores. Parte B cerrada. Siguiente: parte E (evaluación, memoria y presentación).
 - Sesión 5 (carpeta portable, ajustes): el README pasa a `LEEME.txt` mínimo (solo comandos de Windows y Linux con un comentario corto) y la carpeta se renombra de `juego_portable/` a `proyecto/`.
 - Sesión 5 (memoria): creada `documentos/` con `guion_memoria.pdf` (primer boceto del guion de la memoria, incompleto). Nombre `proyecto/` de la carpeta portable confirmado por Alberto.
+- Sesión 5 (presentación): `documentos/guion_presentacion.md` con el esqueleto del PowerPoint (intro, parte gráfica/integración/juego, gestos, cartas, cierre) e ideas de material para cada parte.
