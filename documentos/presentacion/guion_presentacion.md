@@ -49,4 +49,4 @@ Primer esqueleto. Las ideas entre corchetes son material que ya existe en el rep
 - Pocas palabras por diapositiva; mejor imágenes, capturas y diagramas.
 - Usar la fuente pixel del juego (Press Start 2P o Silkscreen) en los títulos para dar coherencia visual.
 - Repartir la exposición por partes: cada uno presenta la suya.
-- Guardar desde ya capturas y matrices de confusión en una carpeta (p. ej. `documentos/imagenes/`).
+- Guardar desde ya capturas y matrices de confusión en una carpeta (`documentos/presentacion/`).

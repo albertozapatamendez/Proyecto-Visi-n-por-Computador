@@ -224,7 +224,7 @@ Decidido: se sigue la recomendación global (gestos con opción B).
 ## Estructura del repositorio
 - `parte_vision/`: código de visión (parte C), en dos subcarpetas: `gestos/` (`gestos.py`, `datos.py`, `entrenar.py`, `probar_modelo.py`, `dataset/`, modelos) y `cartas/`.
 - `parte_juego/`: código del juego (parte B).
-- `documentos/`: documentos de la entrega. `guion_memoria.pdf` = primer boceto del guion de la memoria (incompleto, sesión 5); `guion_presentacion.md` = esqueleto e ideas para el PowerPoint (sesión 5); `matrices_confusion_gestos/` = las 9 matrices de confusión de gestos que genera `entrenar.py` (azar 80/20, entre manos, dejar una persona fuera con y sin umbral; de Claudia). `fotos_gestos/` = una foto de cada gesto (`puno`, `palma`, `pulgar`, `tequiero`, `indice`; subidas por Alberto).
+- `documentos/`: documentos de la entrega. `guion_memoria.pdf` = primer boceto del guion de la memoria (incompleto, sesión 5). `presentacion/` = todo el material para el PowerPoint (Claude la va ordenando con lo que sube Alberto): `guion_presentacion.md` (esqueleto e ideas), `matrices_confusion_gestos/` (las 9 matrices de gestos de `entrenar.py`, de Claudia: azar 80/20, entre manos, dejar una persona fuera con y sin umbral) y `fotos_gestos/` (una foto de cada gesto: `puno`, `palma`, `pulgar`, `tequiero`, `indice`).
 - `proyecto/`: carpeta portable con copias de lo necesario para jugar (ver "Pendientes del juego/interfaz").
 - `parte_grafica/`: parte A. `assets/personaje/` (`espera/`, `accion/`, `originales/` con fondo), `assets/fondo/`, `assets/cartas/` (limpias; `originales/`), `assets/capas/` (capas de carta y dedos), `herramientas/` (scripts de limpieza, capas y composición), `previews/` (escenas aprobadas).
 
@@ -284,3 +284,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (presentación): `documentos/guion_presentacion.md` con el esqueleto del PowerPoint (intro, parte gráfica/integración/juego, gestos, cartas, cierre) e ideas de material para cada parte.
 - Sesión 5 (matrices): las 9 matrices de confusión de gestos de Claudia, en `documentos/matrices_confusion_gestos/`.
 - Sesión 5 (fotos de gestos): 5 fotos de gestos subidas por Alberto, en `documentos/fotos_gestos/`.
+- Sesión 5 (presentación, carpeta): creada `documentos/presentacion/` para el material de las diapositivas; dentro van el guion, las matrices y las fotos de gestos. Lo que suba Alberto para la presentación se ordena ahí.
