@@ -87,8 +87,13 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
 - ~~Ventanita de la webcam + barras de "detectando..."~~: hecha para carta y gesto.
 - ~~Pantalla completa~~: hecho y probado (también en Lubuntu). El juego arranca en pantalla completa (`SCALED | FULLSCREEN`) y F11 cambia a ventana y vuelta.
 - ~~Mostrar/ocultar la ayuda de teclas~~: hecho con F1.
-- **Pendiente:** Alberto cambiará algunas frases de `FRASES`.
-- **Pendiente (al final):** organizar qué carpetas necesita el `.exe` y crearlo (PyInstaller, en Windows).
+- ~~Cambiar frases~~: hecho por Alberto (sesión 5).
+- ~~`.exe`~~: descartado (sesión 5). En su lugar, **carpeta portable** (ver abajo).
+- **Pendiente (al final): carpeta portable.** Especificación decidida por Alberto (sesión 5), **todavía sin hacer**:
+  - Una carpeta nueva **dentro del repo** con **copias** de solo lo que el juego necesita. **El repo se queda igual: no se borra ni se mueve nada.**
+  - Para mandarla a quien sea: esa persona crea su `.venv`, instala los requisitos y ejecuta `python parte_juego/juego.py` desde la carpeta.
+  - Dudas propuestas por Claude, **pendientes de que Alberto confirme**: (1) nombre `juego_portable/`; (2) mantener la **misma estructura de subcarpetas** que el repo (`parte_juego/`, `parte_vision/gestos/`, `parte_vision/cartas/`, `parte_grafica/assets/...`) para no tocar rutas del código; (3) un script `crear_portable.py` que regenere la carpeta con un comando (la copia no se actualiza sola si cambia el código); (4) incluir un `README.md` corto (Windows y Linux) y un `requirements.txt` solo con lo que usa el juego (sin pandas ni matplotlib).
+  - Archivos necesarios: `parte_juego/juego.py` y `reglas.py`; `parte_vision/gestos/gestos.py`, `modelo_gestos.joblib`, `gesture_recognizer.task`; `parte_vision/cartas/detector_cartas.py`, `vision_cartas.py`, `referencias/`; `parte_grafica/assets/fondo/fondo_prueba3.png`, `personaje/espera/`, `personaje/accion/`, `capas/`, `interfaz/`, `fuentes/`. Comprobar antes de copiar que no falte nada (buscar rutas en el código).
 - Descartado: más emociones de Ramón, respiración, sonidos, pantalla de fin de partida con récord, "cómo se juega" en la pantalla inicial.
 
 ## Apartado 2: Visión por computador
@@ -225,7 +230,7 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 |---|---|---|
 | **0. Entorno** | Python, VS Code, venv, librerías, clonar repo, probar webcam | ✅ |
 | **A. Creación gráfica** (Alberto) | Pixel art (poses, manos con carta/gesto, caras, fondos) · Diseño e impresión de las 5 cartas | ✅ (poses, pose de acción por capas, cartas, fondo, cuadro de diálogo, corazones; cerrado por ahora) |
-| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta: cambiar frases y, al final, el `.exe`) |
+| **B. Programación del juego** | Lógica (reglas, vidas, puntos, racha, máquina) · Interfaz Pygame (capas, animaciones, ventanita webcam; jugable con teclado) | 🟡 (partida completa, interfaz, animaciones, webcam con barras y pantalla completa hechas; falta: al final, la carpeta portable) |
 | **C. Programación de la visión** | Gestos: base de datos de puntos con MediaPipe + entrenar clasificador · Cartas: contornos + color | ✅ (gestos con MediaPipe + SVM; cartas con SIFT + homografía) |
 | **D. Integración** | Juntar juego y visión, estabilidad ~1 s | ✅ (gestos y cartas integrados y probados con la webcam real) |
 | **E. Evaluación y entrega** | % acierto, matriz de confusión, pruebas con luces/personas · Memoria y presentación | ⬜ (falta base de datos de cartas reales, evaluación de cartas y gestos, memoria y presentación) |
@@ -266,3 +271,4 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ hecho. A, B y C se pueden hacer e
 - Sesión 5 (repaso de visión): explicado a Alberto qué hace cada archivo de `parte_vision/`. Apuntado en CLAUDE.md cómo se integró el código de Rodrigo y los pendientes nuevos (fotos de gestos, pocas muestras de aure). Decidido no borrar nada del repo por ahora.
 - Sesión 5 (orden de visión): los archivos de gestos pasan a `parte_vision/gestos/` (las cartas ya estaban en `parte_vision/cartas/`). Cambiada la ruta en `juego.py`.
 - Sesión 5 (pantalla completa, revisión): el juego siempre dibuja en 1920×1080 y `pygame.SCALED` lo escala a la pantalla manteniendo 16:9 (bandas negras si la pantalla tiene otra proporción). En Windows F11 parece no cambiar a ventana: probablemente porque con `SCALED` la ventana mide al menos 1920×1080 y en un monitor de ese tamaño ocupa toda la pantalla (sin comprobar). En Linux (probado aquí con pantalla virtual) F11 sí cambia. Decidido dejarlo así. Bloqueo "Quita la carta/mano" al empezar el turno: se mantiene (lo más simple).
+- Sesión 5 (frases y portable): Alberto cambió las frases (hecho). Descartado el `.exe`: en su lugar se hará una carpeta portable dentro del repo con copias de lo necesario (especificación en "Pendientes del juego/interfaz"; sin hacer todavía).
