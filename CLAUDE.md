@@ -94,7 +94,7 @@ El proyecto se divide en dos grandes apartados: **videojuego** y **visión por c
   - Para mandarla a quien sea: esa persona crea su `.venv`, instala los requisitos y ejecuta `python parte_juego/juego.py` desde la carpeta.
   - **Confirmado por Alberto:** nombre `juego_portable/` y **misma estructura de subcarpetas** que el repo (`parte_juego/`, `parte_vision/gestos/`, `parte_vision/cartas/`, `parte_grafica/assets/...`), así el código funciona sin tocar rutas.
   - **Sin script para regenerarla** (decidido por Alberto): se hará una sola vez, al final, con el código ya definitivo.
-  - Incluye `README.md` corto (Windows y Linux, sin Git) y `requirements.txt` solo con lo que usa el juego: pygame, opencv-python, numpy, mediapipe, joblib, scikit-learn==1.9.1 (sin pandas, matplotlib ni pillow). 43 archivos, ~44 MB.
+  - Incluye `LEEME.txt` corto (comandos de Windows y Linux) y `requirements.txt` solo con lo que usa el juego: pygame, opencv-python, numpy, mediapipe, joblib, scikit-learn==1.9.1 (sin pandas, matplotlib ni pillow). 43 archivos, ~44 MB.
   - **Si se cambia el código o un asset del juego en el repo, hay que copiarlo también a `juego_portable/`** (no se actualiza sola).
   - Archivos necesarios: `parte_juego/juego.py` y `reglas.py`; `parte_vision/gestos/gestos.py`, `modelo_gestos.joblib`, `gesture_recognizer.task`; `parte_vision/cartas/detector_cartas.py`, `vision_cartas.py`, `referencias/`; `parte_grafica/assets/fondo/fondo_prueba3.png`, `personaje/espera/`, `personaje/accion/`, `capas/`, `interfaz/`, `fuentes/`. Comprobar antes de copiar que no falte nada (buscar rutas en el código).
 - Descartado: más emociones de Ramón, respiración, sonidos, pantalla de fin de partida con récord, "cómo se juega" en la pantalla inicial.
