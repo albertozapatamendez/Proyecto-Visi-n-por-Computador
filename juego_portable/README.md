@@ -1,6 +1,4 @@
-# Elementos y Acciones
-
-Abrir una terminal dentro de esta carpeta.
+Ejecución del juego
 
 ## Windows
 
