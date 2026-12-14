@@ -73,7 +73,7 @@ FRASES = {
         "¿¿Dónde has aprendido a jugar??", "Buena elección..."],
     1: ["Sigue intentándolo...", "Jamás me ganarás", "Has fallado una...", "Casi... fallaste 1",
         "Te ha faltado la mitad..."],
-    2: ["¿Has bebido?", "Has fallado las 2...", "Fallas todo...", "No has acertado ni una...",
+    2: ["Has fallado ambas jugadas... noob","Estabas para no venir", "Has fallado las 2...", "Fallas todo...", "No has acertado ni una...",
         "¿Sabes jugar?"],
 }
 
