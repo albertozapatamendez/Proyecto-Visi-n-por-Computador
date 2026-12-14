@@ -57,8 +57,3 @@ Los pasos marcados con **(1.ª vez)** solo se hacen la primera vez.
 - Carta y gesto: se detectan por webcam (mantener cada uno ~1 s hasta que se llene su barra). Al empezar tu turno hay que quitar la carta/mano y volver a enseñarla.
 - Gestos: puño = Atacar · palma abierta = Defender · pulgar arriba = Curarse · "te quiero" 🤟 = Huir · índice arriba = Cargar.
 - Teclas de prueba: elementos 1 Volcán · 2 Marea · 3 Vendaval · 4 Rayo · 5 Hongo; acciones A Atacar · D Defender · C Curarse · H Huir · G Cargar.
-
-## Problemas típicos
-
-- **Falla al instalar mediapipe:** mirar la versión con `python --version` (`python3 --version` en Linux). Mediapipe puede no funcionar con Python 3.13 o superior; usar Python 3.12.
-- **No se ve la webcam:** cerrar otras apps que la usen (Teams, Zoom, el navegador...).
