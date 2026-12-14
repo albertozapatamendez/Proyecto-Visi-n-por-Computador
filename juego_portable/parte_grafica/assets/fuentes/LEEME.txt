@@ -1,0 +1,5 @@
+Fuentes del juego (parte_juego/juego.py las carga por nombre de archivo):
+- "Pokemon Classic.ttf": cuadro de diálogo (descargada por Alberto).
+- PressStart2P-Regular.ttf: números del marcador (licencia SIL OFL 1.1, ver OFL_PressStart2P.txt).
+- Silkscreen-Regular.ttf: etiquetas del marcador (licencia SIL OFL 1.1, ver OFL_Silkscreen.txt).
+Las dos últimas vienen del repositorio oficial de Google Fonts (github.com/google/fonts).

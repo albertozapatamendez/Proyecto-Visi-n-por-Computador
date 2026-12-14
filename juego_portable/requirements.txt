@@ -1,0 +1,6 @@
+pygame
+opencv-python
+numpy
+mediapipe
+joblib
+scikit-learn==1.9.1
