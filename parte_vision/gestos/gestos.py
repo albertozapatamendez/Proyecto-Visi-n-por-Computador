@@ -28,8 +28,8 @@ from mediapipe.tasks.python import vision
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
-UMBRAL = 0.8        # si la confianza es menor, se considera "ninguno"
-ESTABILIDAD = 1.0   # segundos que hay que mantener el gesto
+UMBRAL = 0.8     # si la confianza es menor, se considera "ninguno"
+ESTABILIDAD = 1.0  # segundos que hay que mantener el gesto
 
 # etiqueta del modelo -> acción del juego (nombres de reglas.ACCIONES)
 ACCION = {
@@ -55,11 +55,11 @@ class DetectorGestos:
         opciones = vision.GestureRecognizerOptions(
             base_options=python.BaseOptions(
                 model_asset_path=os.path.join(AQUI, "gesture_recognizer.task")))
-        self.reconocedor = vision.GestureRecognizer.create_from_options(opciones)  # solo para los 21 puntos
+        self.reconocedor = vision.GestureRecognizer.create_from_options(opciones) # solo para los 21 puntos
         self.cap = cv.VideoCapture(camara)
         self.gesto = None        # gesto válido del fotograma anterior
-        self.inicio = 0.0        # cuándo empezó a mantenerse
-        self.bloqueado = True    # hasta que se vea un fotograma sin gesto válido
+        self.inicio = 0.0      # cuándo empezó a mantenerse
+        self.bloqueado = True # hasta que se vea un fotograma sin gesto válido
 
     def actualizar(self, activo=True, frame=None):
         """frame: fotograma BGR de la cámara SIN voltear. Si es None, se lee aquí de la cámara.
@@ -86,16 +86,16 @@ class DetectorGestos:
                 gesto = etiqueta
 
         ahora = time.time()
-        if not activo:                       # no es el turno del jugador
+        if not activo:                   # no es el turno del jugador
             self.bloqueado, self.gesto, self.inicio = True, None, ahora
             return vista, None, 0.0, "No hay jugada"
         if self.bloqueado:
-            if gesto is None:                # ya ha quitado el gesto: se puede jugar
+            if gesto is None:          # ya ha quitado el gesto: se puede jugar
                 self.bloqueado = False
             else:
                 return vista, None, 0.0, "Quita la mano"
 
-        if gesto != self.gesto:              # cambia o desaparece: reinicia el cronómetro
+        if gesto != self.gesto:       # cambia o desaparece: reinicia el cronómetro
             self.gesto, self.inicio = gesto, ahora
         progreso = min((ahora - self.inicio) / ESTABILIDAD, 1.0) if gesto else 0.0
 
